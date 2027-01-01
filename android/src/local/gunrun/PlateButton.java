@@ -13,6 +13,7 @@ import android.text.TextUtils;
 import android.view.View;
 
 final class PlateButton extends View {
+    private static final float SIZE = 13.5f, SMALLEST = 10; // dp
     private final float dp;
     private final boolean large;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -27,7 +28,7 @@ final class PlateButton extends View {
         this.large = large;
         dp = getResources().getDisplayMetrics().density;
         text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        text.setTextSize(13.5f * dp);
+        text.setTextSize(SIZE * dp);
         text.setTextAlign(Paint.Align.CENTER);
         setFocusable(true);
         setClickable(true);
@@ -50,6 +51,7 @@ final class PlateButton extends View {
 
     @Override
     protected void onMeasure(int width, int height) {
+        text.setTextSize(SIZE * dp);
         int wide = Math.round(text.measureText(words) + 28 * dp), high = Math.round((large ? 54 : 42) * dp);
         setMeasuredDimension(resolveSize(wide, width), resolveSize(high, height));
     }
@@ -73,7 +75,12 @@ final class PlateButton extends View {
                 (getHeight() - 7 * unit) / 2, unit, 0);
         } else {
             text.setColor(picked ? Arcade.GOLD : isEnabled() ? Arcade.TEXT : Arcade.QUIET);
+            // Words too long for the button are drawn smaller, and only cut off if that isn't enough
             float room = getWidth() - 12 * dp;
+            text.setTextSize(SIZE * dp);
+            float wide = text.measureText(words);
+            if (wide > room)
+                text.setTextSize(Math.max(SMALLEST, SIZE * room / wide * 0.99f) * dp);
             canvas.drawText(TextUtils.ellipsize(words, text, room, TextUtils.TruncateAt.END).toString(),
                 getWidth() / 2f, getHeight() / 2f - (text.ascent() + text.descent()) / 2, text);
         }

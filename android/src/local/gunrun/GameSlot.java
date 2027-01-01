@@ -82,7 +82,9 @@ final class GameSlot extends View {
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(12.5f * dp);
         text.setColor(picked ? Arcade.GOLD : ready ? Arcade.TEXT : Arcade.QUIET);
-        String name = text.measureText(title) <= width ? title : title.replace("Metal ", "");
+        // Short where the long name would touch the next one's. The first game has no number, and keeps its own.
+        boolean fits = text.measureText(title) <= width - 8 * dp;
+        String name = fits ? title : title.replace("Metal Slug ", "Slug ");
         canvas.drawText(TextUtils.ellipsize(name, text, width, TextUtils.TruncateAt.END).toString(), width / 2,
             strip.bottom + edge + 19 * dp, text);
     }
