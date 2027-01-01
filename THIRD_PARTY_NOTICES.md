@@ -48,8 +48,9 @@ What comes from [MAME](https://github.com/mamedev/mame) (each file `license:BSD-
   from the player's set), prot_kof98.cpp and prot_mslugx.cpp (how Metal Slug X's protection chip answers: its
   behaviour only, written anew; the table it reads is in the player's own program); copyright-holders S. Smith, David Haywood, Fabio Priuli, Razoola, Mr.K (and
   iq_132, as the Neo Geo Launcher credits).
-- `tools/neo/neo.cpp`: the same algorithms for Metal Slug 3 and 4, the other way round (prot_cmc.cpp, prot_sma.cpp,
-  prot_pcm2.cpp); the same copyright-holders.
+- `tools/neo/neo.cpp`: the same algorithms for Metal Slug 3, 4 and 5, the other way round (prot_cmc.cpp, prot_sma.cpp,
+  prot_pcm2.cpp, prot_pvc.cpp). A decrypted file no longer shows Metal Slug 5's XOR bytes and NEO-PCM2 values, so these
+  are taken from prot_pvc.cpp and prot_pcm2.cpp; the same copyright-holders.
 - `machine/neogeo.cpp` and `machine/neogeo.h`: the memory map, the latches and the watchdog after src/mame/snk/neogeo.cpp
   (copyright-holders Bryan McPhail, Ernesto Corvi, Andrew Prime, Zsolt Vasvari); the colour (the resistor network in
   `machine/neogeo_video.cpp`) with its values from the same file.

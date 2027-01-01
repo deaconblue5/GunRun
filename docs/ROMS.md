@@ -166,7 +166,7 @@ The versions for other systems, like PSP and Steam, don't work. GunRun can't ope
 ## If your games are .neo files
 
 A `.neo` file holds a whole cartridge in one file. GunRun doesn't read it, but `tools/neo.py` in the source code makes
-the zips from your files, for 1 to 4 and X, not for 5:
+the zips from your files, for 1 to 5 and X:
 
     python tools/neo.py FOLDER-WITH-NEO-FILES ROMS-FOLDER
 

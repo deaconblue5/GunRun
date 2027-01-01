@@ -21,7 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 # The cartridge's number (NGH) in the header
-SETS = {0x201: 'mslug', 0x241: 'mslug2', 0x250: 'mslugx', 0x256: 'mslug3', 0x263: 'mslug4'}
+SETS = {0x201: 'mslug', 0x241: 'mslug2', 0x250: 'mslugx', 0x256: 'mslug3', 0x263: 'mslug4', 0x268: 'mslug5'}
 
 
 def number(file):

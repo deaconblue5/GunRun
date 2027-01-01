@@ -2,14 +2,15 @@
 // neo SET FILE.neo FOLDER: takes a .neo file (one file for a whole cartridge) apart into the chips a MAME set has,
 // which is what GunRun's loaders and translators look for. tools/neo.py builds and runs it and packs the zip.
 //
-// A .neo file of 3 or 4 holds the cartridge already decrypted, but the chips are encrypted. So what
+// A .neo file of 3, 4 or 5 holds the cartridge already decrypted, but the chips are encrypted. So what
 // lib/neogecomp/machine/neogeo_cart.cpp does when a set is loaded is done the other way round here. Every step is an
 // XOR or puts bytes in another order, so nothing is lost. The sprites' key is found as over there, by trying all 256.
 // Every chip has to have the CRC-32 that MAME lists (cart_layouts.inc): what this writes is the chip, bit for bit, or
 // the program says which one is not and ends with 1.
 //
-// The algorithms are those of MAME's src/devices/bus/neogeo/prot_cmc.cpp, prot_sma.cpp and prot_pcm2.cpp
-// (BSD-3-Clause; copyright-holders: S. Smith, David Haywood, Fabio Priuli, iq_132). See THIRD_PARTY_NOTICES.md.
+// The algorithms are those of MAME's src/devices/bus/neogeo/prot_cmc.cpp, prot_sma.cpp, prot_pcm2.cpp and
+// prot_pvc.cpp (BSD-3-Clause; copyright-holders: S. Smith, David Haywood, Fabio Priuli, iq_132). See
+// THIRD_PARTY_NOTICES.md.
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -41,7 +42,7 @@ struct CartLayout {
 };
 #include "../../lib/neogecomp/third_party/neogeo-launcher/cart_layouts.inc"
 
-// The chips cart_layouts.inc doesn't have: the letters (fix layer) and the sound program. 3 and 4 keep their
+// The chips cart_layouts.inc doesn't have: the letters (fix layer) and the sound program. 3, 4 and 5 keep their
 // letters at the sprites' end
 struct Other {
     const char *set, *fix;
@@ -55,6 +56,7 @@ constexpr Other kOthers[] = {
     {"mslugx", "250-s1.s1", 0xfb6f441d, "250-m1.m1", 0xfd42a842},
     {"mslug3", nullptr, 0, "256-m1.m1", 0xeaeec116},
     {"mslug4", nullptr, 0, "263-m1.m1", 0x46ac8228},
+    {"mslug5", nullptr, 0, "268-m1.m1", 0x4a5a6e0e},
 };
 
 // CRC-32 as in a zip (here, so that no library is needed)
@@ -87,7 +89,7 @@ uint32_t Bitswap(uint32_t value, std::initializer_list<int> bits) {
     return result;
 }
 
-// ---- The sprites (CMC42 in 3, CMC50 in 4) ----
+// ---- The sprites (CMC42 in 3, CMC50 in 4 and 5) ----
 struct CmcTables {
     const uint8_t *type0_t03, *type0_t12, *type1_t03, *type1_t12;
     const uint8_t *xor8_15a, *xor8_15b, *xor16_23a, *xor16_23b, *xor0_7;
@@ -187,7 +189,7 @@ bool CmcSolve(const CmcTables &t, const CartLayout &layout, Bytes &sprites) {
     return true;
 }
 
-// ---- The sound program (CMC50, 4) ----
+// ---- The sound program (CMC50, 4 and 5) ----
 int M1From(int address, uint16_t key) {
     static constexpr int kP1[8][16] = {
         {15, 14, 10, 7, 1, 2, 3, 8, 0, 12, 11, 13, 6, 9, 5, 4}, {7, 1, 8, 11, 15, 9, 2, 3, 5, 13, 4, 14, 10, 0, 6, 12},
@@ -228,6 +230,19 @@ void Pcm2Halves(Bytes &samples) {
     }
 }
 
+// 5: MAME's prot_pcm2.cpp, neo_pcm2_swap with entry 2 of its table
+void Pcm2Encrypt5(Bytes &samples) {
+    constexpr uint32_t kSize = 0x1000000, kStart = 0xfe2cf6, kTurn = 0x4e001;
+    static constexpr uint8_t kXor[8] = {0xc3, 0xfd, 0x81, 0xac, 0x6d, 0xe7, 0xbf, 0x9e};
+    Bytes chips(samples.size());
+    for (uint32_t i = 0; i < kSize; i++) {
+        const uint32_t bits = (i >> 16 ^ i) & 1;
+        const uint32_t j = i ^ (bits | bits << 16) ^ kTurn;
+        chips[(i + kStart) & (kSize - 1)] = samples[j] ^ kXor[j & 7];
+    }
+    samples = chips;
+}
+
 // ---- The program: here in the board's order, a word's high byte first ----
 void SwapWords(Bytes &p) {
     for (size_t i = 0; i + 1 < p.size(); i += 2) {
@@ -255,6 +270,36 @@ void SmaEncrypt3(Bytes &p) {
         }
         p[i] = static_cast<uint8_t>(chip >> 8);
         p[i + 1] = static_cast<uint8_t>(chip);
+    }
+}
+
+// 5: the NEO-PVC (MAME's prot_pvc.cpp, mslug5_decrypt_68k, with its two lists of XORs)
+void PvcEncrypt5(Bytes &p) {
+    static constexpr uint8_t kFirst[32] = {0xc2, 0x4b, 0x74, 0xfd, 0x0b, 0x34, 0xeb, 0xd7, 0x10, 0x6d, 0xf9,
+                                           0xce, 0x5d, 0xd5, 0x61, 0x29, 0xf5, 0xbe, 0x0d, 0x82, 0x72, 0x45,
+                                           0x0f, 0x24, 0xb3, 0x34, 0x1b, 0x99, 0xea, 0x09, 0xf3, 0x03};
+    static constexpr uint8_t kRest[32] = {0x36, 0x09, 0xb0, 0x64, 0x95, 0x0f, 0x90, 0x42, 0x6e, 0x0f, 0x30,
+                                          0xf6, 0xe5, 0x08, 0x30, 0x64, 0x08, 0x04, 0x00, 0x2f, 0x72, 0x09,
+                                          0xa0, 0x13, 0xc9, 0x0b, 0xa0, 0x3e, 0xc2, 0x00, 0x40, 0x2b};
+    const Bytes plain = p;
+    for (uint32_t i = 0; i < 16; i++) {
+        std::copy_n(&plain[i << 16], 0x10000, &p[Bitswap(i, {1, 0, 3, 2}) << 16]);
+    }
+    for (uint32_t i = 0x100000; i < 0x800000; i += 0x100) {
+        const uint32_t middle = Bitswap(i >> 12 & 0xFF, {5, 4, 7, 6, 1, 0, 3, 2}) << 12;
+        const uint32_t at = (i & 0xF00000) | ((i & 0xF00) ^ 0x700) | middle;
+        std::copy_n(&plain[i >= 0x700000 ? i - 0x600000 : i + 0x100000], 0x100, &p[at]);
+    }
+    for (size_t i = 0x100000; i < 0x800000; i += 4) {
+        // (these data lines change places in pairs: the same step both ways)
+        const uint32_t pair = Bitswap(static_cast<uint32_t>(p[i] | p[i + 3] << 8),
+                                      {15, 14, 13, 12, 10, 11, 8, 9, 6, 7, 4, 5, 3, 2, 1, 0});
+        p[i] = static_cast<uint8_t>(pair);
+        p[i + 3] = static_cast<uint8_t>(pair >> 8);
+    }
+    for (size_t i = 0; i < 0x800000; i++) {
+        // (MAME's lists count the bytes as they lie in its memory, a word's low byte first)
+        p[i] ^= i < 0x100000 ? kFirst[(i ^ 1) & 31] : kRest[(i ^ 1) & 31];
     }
 }
 } // namespace
@@ -308,18 +353,23 @@ int main(int count, char **words) {
     }
 
     // What the cartridge's chips do, the other way round
-    const bool encrypted = set == "mslug3" || set == "mslug4";
+    const bool encrypted = set == "mslug3" || set == "mslug4" || set == "mslug5";
     if (encrypted && !CmcSolve(set == "mslug3" ? kCmc42 : kCmc50, *layout, sprites)) {
         std::fprintf(stderr, "another version of the game: no key gives the sprites of %s\n", set.c_str());
         return 1;
     }
-    if (set == "mslug3") {
+    if (set == "mslug3" || set == "mslug5") {
         SwapWords(program);
-        SmaEncrypt3(program);
+        set == "mslug3" ? SmaEncrypt3(program) : PvcEncrypt5(program);
         SwapWords(program);
     }
     if (set == "mslug4") {
         Pcm2Halves(samples);
+    }
+    if (set == "mslug5") {
+        Pcm2Encrypt5(samples);
+    }
+    if (set == "mslug4" || set == "mslug5") {
         M1Encrypt(sound);
     }
 
