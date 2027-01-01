@@ -21,6 +21,8 @@ def sha(q):
     if q not in SHA:SHA[q]=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
     return SHA[q]
 def resource(s,o):subprocess.run([str(B.BIN/'windres'),'-O','coff','-I',str(N),str(s),str(o)],check=True);return o
+# The arcade board of 1, 2 and X: a phone needs it optimized. Without, a frame takes about 40% longer. (The other systems' programs stay as they are)
+BOARD=['-O2','-fno-strict-aliasing','-fwrapv'] if B.ANDROID else ['-O0']
 class Set:
     """the objects of one folder; jobs: (name, source, flags) are compiled, libraries: name -> jobs"""
     def __init__(self,name):self.name,self.dir=name,O/name;self.jobs,self.libs=[],{}
@@ -71,7 +73,7 @@ def kitinc(n): # what the toolkit's own files are compiled with
 def codeinc(n,first,gen): # what a game's own files and the translated code are compiled with
     K,G,M=kit(n);return [*inc(first,gen,K/'include',M,G,K/'src',K/'ext/z80'),*system(K/'ext/ymfm/src',B.SDL2/'include/SDL2')]
 def toolkit(n):
-    t=Set(f'toolkit{n}');K,G,M=kit(n);own=H/f'toolkit{n}';c=['-O0','-DNDEBUG','-std=gnu11']
+    t=Set(f'toolkit{n}');K,G,M=kit(n);own=H/f'toolkit{n}';c=[*BOARD,'-DNDEBUG','-std=gnu11']
     t.add([own/'main.c'],['-DMSLUG_HAVE_RECOMP',MU,*codeinc(n,own,T/str(n)),*c])
     k=[*kitinc(n),*c,'-Wall','-Wextra'];s=lambda *f:[K/f'src/{x}.c' for x in f];cpp=[*kitinc(n),'-O2','-DNDEBUG','-std=gnu++14']
     if n==1: # (its own sound and main loop, from the launcher's first days; the names in the library are older than the files')
@@ -83,9 +85,9 @@ def toolkit(n):
     t.add([K/'ext/z80/z80.c'],[*inc(K/'ext/z80'),*c],'z80core');return t
 def translated12(g):
     t=Set(g);n=1 if g=='1' else 2;t.add(sorted((T/g).glob('recomp_*.c')),['-std=gnu11','-Oz','-fno-strict-aliasing','-fwrapv','-DNDEBUG','-DMSLUG_HAVE_RECOMP',MU,*codeinc(n,H/f'toolkit{n}',T/g)],full=False)
-    if g in('2','2t'):t.add([('game.o',H/'toolkit2/game.c')],['-std=gnu11','-O0','-DNDEBUG','-DMSLUG_HAVE_RECOMP',MU,*codeinc(2,H/'toolkit2',T/g)])
+    if g in('2','2t'):t.add([('game.o',H/'toolkit2/game.c')],['-std=gnu11',*BOARD,'-DNDEBUG','-DMSLUG_HAVE_RECOMP',MU,*codeinc(2,H/'toolkit2',T/g)])
     if g=='x':
-        for f,o in(('bus','-O2'),('native','-O0'),('m68kops','-O0')):t.add([(f+'.o',H/f'x/{f}.c')],['-std=gnu11',o,'-w','-DNDEBUG',*kitinc(2)])
+        for f,o in(('bus',['-O2']),('native',BOARD),('m68kops',BOARD)):t.add([(f+'.o',H/f'x/{f}.c')],['-std=gnu11',*o,'-w','-DNDEBUG',*kitinc(2)])
     return t
 RUN=N/'runtime'
 def common345():
