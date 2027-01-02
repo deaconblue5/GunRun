@@ -182,6 +182,7 @@ bool Hooked() {
     if (board.featureWords[slugdebug::kWritten] & slugdebug::kOurs) return true; /* 2: its makers' menu */
     for (const char *name : {"start_stage", "start_point", "start_weapon", "call_vehicle"})
         if (Get(name) > 0) return true;
+    if (Get("keep_weapon") > 0) return true;
     if (Get("vulcan_fix") > 0 && slugvulcan::Hooks()) return true;
     return Get("hit_boxes") > 0 || (Get("invincible") > 0 && landed);
 }

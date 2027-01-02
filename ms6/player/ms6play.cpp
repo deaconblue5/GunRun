@@ -45,6 +45,7 @@
 #include "libretro.h"
 #include <array>
 #include "menu6.h"
+#include "../respawn.h"
 #include "over6.h"
 #include "wait6.h"
 #include "slug_crt.h"
@@ -394,21 +395,9 @@ static int tool(int row) { return slugattack::On() ? 0 : set6(row); }	// (no too
 static const unsigned char WEAPON6[] = {0, 2, 3, 4, 5, 6, 12, 13, 14, 15, 18, 19};
 // First weapon: at the start of a life (a new game, a continue, one life fewer) the weapon is put into the first of the two places, with the rounds its own pick-up gives (Easy: twice as many)
 static void firstWeapon(unsigned char *ram, bool fresh) {
-	static struct { unsigned char lives, in, due, over; unsigned since; } was[2];
-	for (int p = 0; p < 2; p++) {
-		auto &w = was[p]; const unsigned char lives = ram[0x3d3b07 + p * 0x100], in = ram[0x3d3b10 + p * 0x100] == 1 && ram[0x3d3b0d + p * 0x100] == 2 ? 1 : 0; const unsigned o = 0x3bce20 + p * 0xb4; unsigned fn, d; memcpy(&fn, ram + o + 8, 4); memcpy(&d, ram + o + 0xb0, 4);
-		if (fresh) { w = {lives, in, 0, 0, 0}; continue; }
-		if (!in) w.over |= ram[0x3d3b10 + p * 0x100] != 1 || ram[0x3d3b0d + p * 0x100] > 2;	// (out of lives or out of the game, and not only between two stages)
-		if (in && ((!w.in && w.over) || lives < w.lives)) w.due = 1, w.since = frameNo, w.over = 0;
-		if (!in) w.due = 0;
-		w.lives = lives; w.in = in;
-		const int id = WEAPON6[std::clamp(set6(S_FIRST), 0, (int)sizeof WEAPON6 - 1)]; if (!w.due || !id || d >> 24 != 0x8c || fn >> 16 != 0x8c08 || frameNo - w.since < 2) continue;
-		if ((fn & 0xffff) < 0x200) continue;	// (8C0800D4: still dropping in)
-		unsigned char *a = ram + (d & 0xffffff); const unsigned char *t = ram + 0x2388d2 + id * 20; short n; memcpy(&n, t + (a[0] == 3 ? 10 : a[0] == 4 ? 14 : 4), 2); if (ram[0x333f88] == 1 && n > 0) n *= 2;
-		a[0x5e] = 1; a[0x60] = id; memcpy(a + 0x64, &n, 2); memcpy(a + 0x58, &n, 2); a[0x53] = id; a[0x52] = t[2]; w.due = 0;
-		// ... and the soldier's pictures for this kind of weapon, as the game chooses them when he takes one (8C07D3DC): without them he stood still with a laser
-		a[0x3a] = 0; a[0x39] = ram[0x30c441 + ram[0x30c424 + id] * 4 + ram[0x30c420 + a[0x36]]];
-	}
+	static Respawn6 history;
+	const int first = WEAPON6[std::clamp(set6(S_FIRST), 0, (int)sizeof WEAPON6 - 1)];
+	history.step(ram, fresh, set6(S_GUN), first, frameNo);
 }
 // Infinite vehicle armor: the ridden Slug's block (8C3FC2C0, 52 bytes a player: +20 armor, +2C the kind of Slug); the full armor is in the kinds' table (8C23BEC8, 16 bytes each, +A)
 static void armorFull(unsigned char *ram, bool fresh) {
@@ -539,7 +528,8 @@ static slugsound::FastSound fastSound; static std::vector<int16_t> fastPlayed;	/
 namespace runs {
 constexpr int kBlock = 60, kKeeps = 6; constexpr double kRate = 59.8266;
 constexpr char kMagic[8] = {'M', 'S', '6', 'R', 'U', 'N', '1', 0};
-constexpr int kKept[] = {S_AMMO, S_INVINCIBLE, S_ARMOR, S_INFLIVES, S_BOMBS, S_CLOCK, S_FIRST, S_START, S_WHERE, S_MODE};	// (what of the settings changes the game as it goes on)
+constexpr int kKept[] = {S_AMMO, S_INVINCIBLE, S_ARMOR, S_INFLIVES, S_BOMBS, S_CLOCK, S_FIRST, S_START,
+	S_WHERE, S_MODE, S_GUN};
 struct Step { unsigned b[2]; };	// (b[0] bit 31: a step the game shows for two sixtieths)
 struct Run { std::string facts; std::vector<int> set; std::vector<unsigned char> state; std::vector<Step> steps; std::vector<uint64_t> blocks; uint64_t end = 0; };
 enum { kNone, kRecords, kPlays };
@@ -594,6 +584,7 @@ static bool read(const std::string &name, Run &r) {
 	n = (uLongf)head[3]; r.state.resize(n); if (uncompress(r.state.data(), &n, state.data(), (uLong)state.size()) != Z_OK || n != head[3]) return false;
 	size_t p = 0; const auto take = [&](auto &to, size_t each) { uint64_t bytes; if (body.size() - p < 8) return false; memcpy(&bytes, &body[p], 8); p += 8; if (bytes > body.size() - p || bytes % each) return false; to.resize(bytes / each); memcpy(to.data(), body.data() + p, bytes); p += bytes; return true; };
 	std::vector<uint64_t> end; if (!take(r.facts, 1) || !take(r.set, 4) || !take(r.steps, sizeof(Step)) || !take(r.blocks, 8) || !take(end, 8) || end.size() != 1) return false;
+	if (r.set.size() == 10) r.set.resize(std::size(kKept));	// recordings from before the new settings
 	r.end = end[0]; return !r.steps.empty() && r.set.size() == std::size(kKept);
 }
 static std::vector<std::string> labels() {

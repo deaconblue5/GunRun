@@ -31,6 +31,7 @@ namespace {
         kInfTime,
         kStartPoint,
         kStartWeapon,
+        kKeepWeapon,
         kInfAmmo,
         kCallVehicle,
         kFeatures
@@ -56,8 +57,12 @@ namespace {
         kPointPlus,       // Start in the stage at: the place chosen (Facts::points) + 1, or 0 for its beginning
         kWeaponPlus,      // First weapon chosen + 1, or 0 for the game's own
         kRushedPlus,      // Boss Rush: the last stage whose boss was reached + 1
+        kKeepingWeapon = 16, // Keep the same save slots with or without other optional cheats.
+        kSavedGun1,
+        kSavedGun2,
         kWords
     };
+    constexpr uint32_t kRespawning = 1u << 31;
     constexpr uint32_t kRush = 2;
     bool Rushes(const Board &b) {
         return b.featureWords[kScoreAttack] >= kRush;
@@ -298,6 +303,13 @@ namespace {
     }
 
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
+        const bool keep = !b.featureWords[kScoreAttack] && !b.featureWords[kUnseenActive] &&
+                          !b.featureWords[kBossSkipActive] && Value(values, kKeepWeapon) > 0 && g_facts.inStage(b);
+        b.featureWords[kKeepingWeapon] = keep;
+        if (!keep) {
+            b.featureWords[kSavedGun1] = 0;
+            b.featureWords[kSavedGun2] = 0;
+        }
         if (g_debugAt >= 0) {
             const bool may = !b.featureWords[kScoreAttack] && !b.featureWords[kUnseenActive] && !b.featureWords[kBossSkipActive];
             slugdebug::Frame(b, g_facts.makers, may ? values.data() + g_debugAt : nullptr, g_facts.inStage(b), Fix);
@@ -332,7 +344,8 @@ namespace {
             static int before[kFeatures];
             bool more = false;
             for (const Feature f :
-                {kInvincible, kInfHealth, kInfLives, kInfBombs, kInfTime, kStartWeapon, kInfAmmo, kCallVehicle}) {
+                {kInvincible, kInfHealth, kInfLives, kInfBombs, kInfTime, kStartWeapon, kKeepWeapon,
+                 kInfAmmo, kCallVehicle}) {
                 const int now = b.featureWords[kUnseenActive] ? 0 : Value(values, f);
                 more = more || (now > 0 && before[f] <= 0);
                 before[f] = now;
@@ -462,6 +475,25 @@ int ChosenPoint(const Board &b) {
     return static_cast<int>(b.featureWords[kPointPlus]) - 1;
 }
 
+// A soldier can lose the weapon before the board charges a life. Only that second event allows a restore.
+void RememberWeapon(Board &b, int side, int number, int shots) {
+    if (b.featureWords[kKeepingWeapon] && shots > 0) {
+        b.featureWords[kSavedGun1 + side] = (static_cast<uint32_t>(number) << 16) | static_cast<uint16_t>(shots);
+    }
+}
+
+void LostLife(Board &b, int side, bool respawning) {
+    uint32_t &gun = b.featureWords[kSavedGun1 + side];
+    gun = respawning && gun ? gun | kRespawning : 0;
+}
+
+SavedWeapon TakeWeapon(Board &b, int side) {
+    const uint32_t gun = b.featureWords[kSavedGun1 + side];
+    b.featureWords[kSavedGun1 + side] = 0;
+    if (!b.featureWords[kKeepingWeapon] || !(gun & kRespawning)) return {-1, 0};
+    return {static_cast<int>((gun >> 16) & 0xFF), static_cast<uint16_t>(gun)};
+}
+
 int StartWeapon(const Board &b) {
     return static_cast<int>(b.featureWords[kWeaponPlus]) - 1;
 }
@@ -512,6 +544,10 @@ Game MakeGame(const Facts &facts) {
         choices.insert(choices.end(), facts.weapons.begin(), facts.weapons.end());
         add(kStartWeapon,
             {"start_weapon", "Cheats", "First weapon", "The weapon every life begins with.", recomp::kFeatureOwn, std::move(choices)});
+        add(kKeepWeapon,
+            {"keep_weapon", "Cheats", "Keep weapons",
+             "Start your next life with your special weapon and remaining ammo.",
+             0, {}});
     }
     if (facts.infiniteAmmo) {
         add(kInfAmmo, {"infinite_ammo", "Cheats", "Infinite ammo", "Special weapons never run out.", 0, {}});

@@ -81,6 +81,13 @@ bool Protected(const Board &b);
 int SkippingTo(const Board &b);
 bool PointAhead(const Board &b);
 int StartWeapon(const Board &b);
+struct SavedWeapon {
+    int number;
+    uint16_t shots;
+};
+void RememberWeapon(Board &b, int side, int number, int shots);
+void LostLife(Board &b, int side, bool respawning);
+SavedWeapon TakeWeapon(Board &b, int side);
 // The place chosen in Start in the stage at (Facts::points, 0-based), or -1: for a game that sets a stage up at the place
 // itself, as it begins (games/mslug3)
 int ChosenPoint(const Board &b);

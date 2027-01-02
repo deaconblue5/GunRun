@@ -103,7 +103,8 @@ CHOICES = {'xx_difficulty': 3, 'xx_lives': 10, 'blood': 2, 'play_time': 4, 'cont
            'shape': 3, 'area': 2, 'picture': 2, 'integer_scale': 2, 'input_lag': 2, 'fps60': 2, 'volume': 11,
            'music_volume': 11, 'effects_volume': 11, 'screen_flashes': 2, 'boss_health': 2, 'sound_filter': 3,
            'custom_soundtrack': 3, 'mute_unfocused': 2, 'rapid_fire': 2, 'xx_frontal': 2, 'xx_rumble': 2,
-           'pause_unfocused': 2, 'call_vehicle': 2}
+           'pause_unfocused': 2, 'call_vehicle': 2,
+           'keep_weapon': 2}
 STARTS = [(0, []), (78, ['--start', 'attack']), (80, ['--start', 'speedrun']), (81, ['--start', 'bossrush']),
           (84, ['--start', 'bossrush3']), (1302, ['--start', '3', '--from', '2']), (1500, ['--start', '5', '--from', '0'])]
 # Not the phone's: the window, the keys; and the log, which the phone keeps elsewhere

@@ -28,6 +28,7 @@
 
 #include "libretro.h"
 #include "ms6menu.h"
+#include "../respawn.h"
 #include "slug_finger.h"
 #include "state_slots.h"
 
@@ -642,6 +643,8 @@ struct Trainer {
 	static constexpr unsigned kSlugKinds = 0x23bec8;
 	static constexpr int kWeapons = 3;                    // In hand, and the two he carries
 
+	Respawn6 history;
+	unsigned frame = 0;
 	unsigned data_before = 0;
 	unsigned char weapon_before[kWeapons] = {};
 	uint16_t rounds_before[kWeapons] = {};
@@ -702,6 +705,7 @@ struct Trainer {
 	void step() {
 		const int on = training;
 		unsigned char *memory = game_ram();
+		history.step(memory, false, ms6menu::value(ms6menu::kKeepWeapons), 0, frame++);
 		hold_clock(memory, on & kNoClock);
 		if (on & kArmor)
 			hold_armor(memory);

@@ -69,6 +69,7 @@ public final class RowsTest {
         same("2 Turbo", rows.page("mslug2t").game, "mslug2");
         same("English", rows.tr("Difficulty"), "Difficulty");
         rows.inFrench = true;
+        same("Keep weapons", rows.tr("Keep weapons"), "Garder les armes");
         same("French", rows.tr("Difficulty"), "Difficulté");
     }
 
@@ -109,6 +110,8 @@ public final class RowsTest {
     private static void presets() throws Exception {
         for (Rows.Page page : rows.pages.values()) {
             Choices.OfGame one = game(folder(), page.game);
+            same(page.game + " Keep weapons", one.row("keep_weapon").tab, "Cheats");
+            same(page.game + " Keep weapons off", one.get("keep_weapon"), 0);
             same(page.game + " at first", one.preset(), Choices.MODERN);
             for (int preset : new int[] {Choices.WIDESCREEN, Choices.ARCADE, Choices.MODERN_60, Choices.MODERN}) {
                 one.preset(preset, true);

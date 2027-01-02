@@ -15,6 +15,7 @@ enum Setting {
 	kSmooth,
 	kVolume,
 	kInvincible,
+	kKeepWeapons,
 	kAmmunition,
 	kArmor,
 	kEndlessLives,

@@ -446,6 +446,42 @@ namespace {
         }
         return false;
     }
+    // The soldier drops the weapon before the status object decides whether another life is available.
+    constexpr uint32_t kDropWeaponPc = 0x0C339A, kLoseLifePc = 0x0C95E6;
+    bool RememberWeapon(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        const int side = c.a[6] == kSoldier[1] ? 1 : c.a[6] == kSoldier[0] ? 0 : -1;
+        if (side < 0 || !Playing(b, side)) return false;
+        const int number = Byte(b, kArms + 6 + side);
+        if (number >= 2 && number <= 15) {
+            runngun::RememberWeapon(b, side, number, SWord(b, kArms + 0xC + side * 2));
+        }
+        return false;
+    }
+
+    bool LostLife(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        for (int side = 0; side < 2; side++) {
+            if (c.a[6] == kStatus[side]) {
+                runngun::LostLife(b, side, Byte(b, kStatus[side] + 0x84) > 0);
+            }
+        }
+        return false;
+    }
+
+    // First weapon has already run. Leave its choice alone when there was nothing to keep.
+    bool RestoreWeapon(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        const int side = c.a[6] == kSoldier[1] ? 1 : c.a[6] == kSoldier[0] ? 0 : -1;
+        if (side < 0) return false;
+        const auto saved = runngun::TakeWeapon(b, side);
+        if (saved.number < 2 || saved.number > 15 || !Playing(b, side)) return false;
+        if (Byte(b, kSoldier[side] + 0x93) == 3) return false;
+        GiveWeapon(b, side, saved.number);
+        SetWord(b, kArms + 0xC + side * 2, saved.shots);
+        return false;
+    }
+
     void InfiniteAmmo(Board &b) {
         for (int side = 0; side < 2; side++) {
             const int weapon = Byte(b, kArms + 6 + static_cast<uint32_t>(side));
@@ -540,6 +576,9 @@ namespace {
                 added = true;
                 AddHook(kFirstMissionPc, "first mission", FirstMission);
                 AddHook(kNewLifePc, "new life", NewLife);
+                AddHook(kNewLifePc, "restore weapon", RestoreWeapon);
+                AddHook(kDropWeaponPc, "remember weapon", RememberWeapon);
+                AddHook(kLoseLifePc, "lost life", LostLife);
                 AddHook(kTestAttackPc, "attack tested", TestAttack);
                 AddHook(kTestPickupPc, "item tested", TestPickup);
                 AddHook(kMoveCameraPc, "camera moves", MoveCamera);
