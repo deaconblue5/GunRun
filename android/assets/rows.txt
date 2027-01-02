@@ -50,6 +50,7 @@ row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one ar
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
 row	infinite_health	Cheats	0	1	Infinite vehicle armor	Your vehicle never breaks down, however often it gets hit.					
 row	infinite_lives	Cheats	0	1	Infinite lives	You never run out of lives.					
+row	keep_prisoners	Cheats	0	1	Keep POWs	Your rescued POWs carry over to your next life.					
 row	infinite_bombs	Cheats	0	1	Infinite grenades	Grenades and cannon shells refill as you use them.					
 row	infinite_time	Cheats	0	1	Infinite time	Take as long as you like. The clock never runs down.					
 row	integer_scale		0	0	Picture size	Normal is as big as fits without stretching. Stretch to fill covers the whole screen, which can look wider. Integer scale gives you the most even pixels, with a frame around the picture.					
@@ -117,6 +118,7 @@ row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one ar
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
 row	infinite_health	Cheats	0	1	Infinite vehicle armor	Your vehicle never breaks down, however often it gets hit.					
 row	infinite_lives	Cheats	0	1	Infinite lives	You never run out of lives.					
+row	keep_prisoners	Cheats	0	1	Keep POWs	Your rescued POWs carry over to your next life.					
 row	infinite_bombs	Cheats	0	1	Infinite grenades	Grenades and cannon shells refill as you use them.					
 row	infinite_time	Cheats	0	1	Infinite time	Take as long as you like. The clock never runs down.					
 row	integer_scale		0	0	Picture size	Normal is as big as fits without stretching. Stretch to fill covers the whole screen, which can look wider. Integer scale gives you the most even pixels, with a frame around the picture.					
@@ -184,6 +186,7 @@ row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one ar
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
 row	infinite_health	Cheats	0	1	Infinite vehicle armor	Your vehicle never breaks down, however often it gets hit.					
 row	infinite_lives	Cheats	0	1	Infinite lives	You never run out of lives.					
+row	keep_prisoners	Cheats	0	1	Keep POWs	Your rescued POWs carry over to your next life.					
 row	infinite_bombs	Cheats	0	1	Infinite grenades	Grenades and cannon shells refill as you use them.					
 row	infinite_time	Cheats	0	1	Infinite time	Take as long as you like. The clock never runs down.					
 row	integer_scale		0	0	Picture size	Normal is as big as fits without stretching. Stretch to fill covers the whole screen, which can look wider. Integer scale gives you the most even pixels, with a frame around the picture.					
@@ -246,6 +249,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	D destroys all enemies	Press D to destroy every enemy on the screen. D is V on the keyboard and Y on a gamepad, unless you changed it.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Thunder Cloud				
+row	keep_prisoners	Cheats	0	1	Keep POWs	Your rescued POWs carry over to your next life.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -311,6 +315,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	D destroys all enemies	Press D to destroy every enemy on the screen. D is V on the keyboard and Y on a gamepad, unless you changed it.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Thunder Cloud|Two Machine Guns				
+row	keep_prisoners	Cheats	0	1	Keep POWs	Your rescued POWs carry over to your next life.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -377,6 +382,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	D destroys all enemies	Press D to destroy every enemy on the screen. D is V on the keyboard and Y on a gamepad, unless you changed it.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Thunder Cloud|Two Machine Guns				
+row	keep_prisoners	Cheats	0	1	Keep POWs	Your rescued POWs carry over to your next life.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -437,6 +443,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	Slug attack destroys all enemies	Press Slug attack to destroy every enemy on the screen.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Two Machine Guns|Zantetsu Sword				
+row	keep_prisoners	Cheats	0	1	Keep POWs	Your rescued POWs carry over to your next life.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
 row	infinite_health	Cheats	0	1	Infinite vehicle armor	Your vehicle never breaks down, however often it gets hit.					
@@ -486,6 +493,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	Frontal attack destroys all enemies	Press Special / Frontal attack to destroy every enemy on the screen.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Two Machine Guns|Zantetsu Sword				
+row	keep_prisoners	Cheats	0	1	Keep POWs	Your rescued POWs carry over to your next life.					
 row	cheat_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press R3, or Backspace on the keyboard.					
 row	cheat_invincible	Cheats	0	1	Invincibility	Nothing can hurt you, but falling into a pit or lava still costs a life.					
@@ -601,6 +609,8 @@ fr	Nothing can hurt you.	Rien ne peut te blesser.
 fr	Infinite vehicle armor	Véhicule indestructible
 fr	Infinite lives	Vies infinies
 fr	You never run out of lives.	Tu ne perds jamais ta dernière vie.
+fr	Keep POWs	Garder les prisonniers
+fr	Your rescued POWs carry over to your next life.	Vous gardez les prisonniers libérés à votre prochaine vie.
 fr	Infinite grenades	Grenades infinies
 fr	Grenades and cannon shells refill as you use them.	Les grenades et les obus se rechargent à mesure.
 fr	Infinite time	Temps infini

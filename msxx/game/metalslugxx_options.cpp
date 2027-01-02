@@ -45,6 +45,7 @@ REXCVAR_DEFINE_INT32(start_weapon, 0, "Options", "First weapon: weapon number, 0
 REXCVAR_DEFINE_BOOL(cheat_invincible, false, "Options", "Invincibility");
 REXCVAR_DEFINE_BOOL(no_continue, false, "Options", "Continue: off");  // (metalslugxx_own.cpp)
 REXCVAR_DEFINE_BOOL(cheat_lives, false, "Options", "Infinite lives");
+REXCVAR_DEFINE_BOOL(keep_prisoners, false, "Options", "Keep POWs");
 REXCVAR_DEFINE_BOOL(cheat_ammo, false, "Options", "Infinite ammo");
 REXCVAR_DEFINE_BOOL(cheat_grenades, false, "Options", "Infinite grenades");
 REXCVAR_DEFINE_BOOL(cheat_time, false, "Options", "Infinite time");
@@ -77,6 +78,11 @@ uint16_t R16(uint32_t a) { return uint16_t(g_mem[a] << 8 | g_mem[a + 1]); }
 void W16(uint32_t a, uint16_t v) {
   g_mem[a] = uint8_t(v >> 8);
   g_mem[a + 1] = uint8_t(v);
+}
+
+bool CanKeep() {
+  return !metalslugxx::AttackOn() && (g_mem[kStart] == 1 || g_mem[kStart] == 7) &&
+         g_mem[kStart + 4] != 0xFF && !R32(0x82D30330);
 }
 
 bool Down(int key) {
@@ -275,6 +281,16 @@ extern "C" REX_FUNC(sub_82248D10) {
   constexpr uint8_t kBoss[] = {3, 3, 3, 3, 8, 6, 3};
   if (metalslugxx::AttackRush() && g_mem[kStart] == 1 && g_mem[kMission] < 7 && g_mem[kArea] < kBoss[g_mem[kMission]]) g_mem[kArea] = kBoss[g_mem[kMission]];
   __imp__sub_82248D10(ctx, base);
+}
+
+// Only the death routine calls this dispatcher. Stage starts clear each list separately.
+extern "C" REX_FUNC(__imp__sub_82255D50);
+extern "C" REX_FUNC(sub_82255D50) {
+  if (REXCVAR_GET(keep_prisoners) && CanKeep() && ctx.r3.u32 < 2) {
+    const uint32_t place = ctx.r3.u32 ? R32(kPlace2) : kPlace1;
+    if (place && g_mem[place] == ctx.r3.u32 && g_mem[place + 23]) return;
+  }
+  __imp__sub_82255D50(ctx, base);
 }
 
 // A player begins a life: the game has just given the pistol; the chosen weapon comes the way an item gives it.

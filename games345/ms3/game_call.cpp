@@ -7,6 +7,7 @@
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
 #include "songs.h"
+#include "../respawn.h"
 #include "../../shared/slug_boss_neo.h"
 
 #include <algorithm>
@@ -458,6 +459,12 @@ namespace {
         return f;
     }
 } // namespace
+
+// The same reset runs on first entry. Only skip it while the status object waits for a dead soldier.
+bool respawn::KeepPrisoners(M68K &c) {
+    const Board &b = static_cast<Board &>(c.bus);
+    return runngun::KeepingPrisoners(b) && Long(b, c.a[6]) == 0x0433E6;
+}
 
 const Game &ThisGame() {
     static const Game game = [] {

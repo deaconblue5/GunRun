@@ -33,6 +33,7 @@ namespace {
         kStartWeapon,
         kInfAmmo,
         kCallVehicle,
+        kKeepPrisoners,
         kFeatures
     };
     int g_at[kFeatures];
@@ -56,6 +57,7 @@ namespace {
         kPointPlus,       // Start in the stage at: the place chosen (Facts::points) + 1, or 0 for its beginning
         kWeaponPlus,      // First weapon chosen + 1, or 0 for the game's own
         kRushedPlus,      // Boss Rush: the last stage whose boss was reached + 1
+        kKeepingPrisoners,
         kWords
     };
     constexpr uint32_t kRush = 2;
@@ -303,6 +305,7 @@ namespace {
             slugdebug::Frame(b, g_facts.makers, may ? values.data() + g_debugAt : nullptr, g_facts.inStage(b), Fix);
         }
         const bool scoreAttack = b.featureWords[kScoreAttack] != 0;
+        b.featureWords[kKeepingPrisoners] = !scoreAttack && Value(values, kKeepPrisoners) > 0;
         if (scoreAttack) {
             const bool rush = Rushes(b);
             if (rush && !b.featureWords[kUnseenActive]) {
@@ -332,7 +335,8 @@ namespace {
             static int before[kFeatures];
             bool more = false;
             for (const Feature f :
-                {kInvincible, kInfHealth, kInfLives, kInfBombs, kInfTime, kStartWeapon, kInfAmmo, kCallVehicle}) {
+                {kInvincible, kInfHealth, kInfLives, kInfBombs, kInfTime, kStartWeapon, kInfAmmo, kCallVehicle,
+                 kKeepPrisoners}) {
                 const int now = b.featureWords[kUnseenActive] ? 0 : Value(values, f);
                 more = more || (now > 0 && before[f] <= 0);
                 before[f] = now;
@@ -446,6 +450,10 @@ bool InBossRush(const Board &b) {
     return Rushes(b);
 }
 
+bool KeepPrisoners(const Board &b) {
+    return b.featureWords[kKeepingPrisoners] != 0;
+}
+
 bool Protected(const Board &b) {
     return b.featureWords[kProtected] != 0;
 }
@@ -534,6 +542,10 @@ Game MakeGame(const Facts &facts) {
     }
     if (facts.infiniteLives) {
         add(kInfLives, {"infinite_lives", "Cheats", "Infinite lives", "A player who goes down always has another life.", 0, {}});
+    }
+    if (facts.canKeepPrisoners) {
+        add(kKeepPrisoners, {"keep_prisoners", "Cheats", "Keep POWs",
+                             "Your rescued POWs carry over to your next life.", 0, {}});
     }
     if (facts.infiniteBombs) {
         add(kInfBombs, {"infinite_bombs", "Cheats", "Infinite bombs", "Bombs are refilled as they are used.", 0, {}});

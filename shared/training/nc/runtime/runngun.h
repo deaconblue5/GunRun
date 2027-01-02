@@ -41,6 +41,7 @@ struct Facts {
     // Returns -1 once the target point is reached.
     int (*unseenTo)(Board &b, int stage, bool toBoss) = nullptr;
     // Cheats (called before each frame when not in Score attack; `invincible` receives on/off so native flags clear)
+    bool canKeepPrisoners = false;
     void (*invincible)(Board &b, bool on) = nullptr;
     void (*infiniteHealth)(Board &b) = nullptr;
     void (*infiniteLives)(Board &b) = nullptr;
@@ -75,6 +76,7 @@ int TargetStage(const Board &b);
 bool InScoreAttack(const Board &b);
 bool InBossRush(const Board &b);
 bool Protected(const Board &b);
+bool KeepPrisoners(const Board &b);
 //   SkippingTo(b)   : the place (Facts::points, 0-based) the stage is being run on to, unseen, or -1
 //   PointAhead(b)   : true while that goes on, and before a stage that is to be run on to one has begun
 //   StartWeapon(b)  : the weapon a life begins with (Facts::weapons, 0-based), or -1 for the game's own

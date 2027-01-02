@@ -1,4 +1,5 @@
-"""calls.py [3] [4] [5]: puts this folder's calls into the translated code. Reads slug-private/translated/N/68k, writes the files that change (eight for 3, four for 4 and 5) to slug-private/patched/N.
+"""calls.py [3] [4] [5]: puts this folder's calls into the translated code.
+Reads slug-private/translated/N/68k and writes the changed files to slug-private/patched/N.
 Where: the instruction's address in the game's program. leavers (margin/leavers.h): what the game takes off the screen goes on out as a picture; fps60: a drawing of an object goes into the list; bridge (3, margin/bridge.h): the ground under the feet at the edge of Mission 1's boss's bridge; lift (3, margin/lift.h): the same for a lift in Mission 3; ape (3, margin/ape.h): Mission 2's ape and the game's restart."""
 import re,sys
 from pathlib import Path
@@ -41,16 +42,30 @@ FOE={'3':[('008',0x19FB0,LOOK),('008',0x1A034,LOOK),('008',0x1A0B2,LOOK),('109',
          ('052',0x22C6C,OWN(0x22C6C)),('053',0x22D42,OWN(0x22D42)),('053',0x2517A,OWN(0x2517A)),
          ('053',0x25466,OWN(0x25466)),('057',0x3421A,OWN(0x3421A)),('060',0x425AE,OWN(0x425AE)),
          ('076',0x90A68,OWN(0x90A68)),('087',0xAC012,OWN(0xAC012))]}
+# Only the rescue reset is skipped. The rest of the death routine runs normally.
+RESPAWN = {
+    '3': [('043', 0x043382, 'if (!respawn::KeepPrisoners(c))')],
+    '4': [('037', 0x081ADC, 'if (!respawn::KeepPrisoners(c))')],
+    '5': [('032', 0x04E8EA, 'if (!respawn::KeepPrisoners(c))')],
+}
 def patch(n):
     """-> the files, in order"""
     out=[]
-    for f in sorted({*AT[n],*(x[0] for x in FOE[n])}):
+    for f in sorted({*AT[n],*(x[0] for x in FOE[n] + RESPAWN[n])}):
         s=(B.P/f'translated/{n}/68k/native_{f}.cpp').read_text('utf8')
         for g,at,call in FOE[n]:
             if g!=f:continue
             m=list(re.finditer(r'    // %06X: [^\n]*\n'%at+('' if 'own' in call else r'    \{\n'),s))
             if len(m)!=1:raise SystemExit(f'{n}, native_{f}.cpp: {at:06X} found {len(m)} times')
             s=('' if '#include "foe.h"' in s else f'#define MARGIN_GAME {n}\n#include "foe.h"\n')+s[:m[0].end()]+call+s[m[0].end():]
+        for source, address, statement in RESPAWN[n]:
+            if source != f:
+                continue
+            pattern = r'    // %06X: [^\n]*\n(?=    \{\n)' % address
+            s, count = re.subn(pattern, lambda m: m[0] + '    ' + statement + '\n', s)
+            if count != 1:
+                raise SystemExit(f'{n}, native_{f}.cpp: {address:06X} found {count} times')
+            s = '#include "respawn.h"\n' + s
         if f in AT[n]:s=main_call(n,f,s)
         t=B.MADE/f'patched/{n}/native_{f}.cpp';t.parent.mkdir(parents=True,exist_ok=True);t.write_bytes(s.encode());out.append(t)
     return out

@@ -4,6 +4,7 @@
 // The run-and-gun games' shared features (runtime/runngun.h). All per-board state lives in Board::featureWords so save
 // states, rewind, run-ahead and online rollback restore it exactly.
 #include "runngun.h"
+#include "respawn.h"
 
 #include "hit_boxes.h"
 #include "slug_attack.h"
@@ -33,6 +34,7 @@ namespace {
         kStartWeapon,
         kInfAmmo,
         kCallVehicle,
+        kKeepPrisoners,
         kFeatures
     };
     int g_at[kFeatures];
@@ -56,6 +58,7 @@ namespace {
         kPointPlus,       // Start in the stage at: the place chosen (Facts::points) + 1, or 0 for its beginning
         kWeaponPlus,      // First weapon chosen + 1, or 0 for the game's own
         kRushedPlus,      // Boss Rush: the last stage whose boss was reached + 1
+        kKeepingPrisoners = 12,
         kWords
     };
     constexpr uint32_t kRush = 2;
@@ -276,6 +279,9 @@ namespace {
     }
 
     void OnBeforeFrame(Board &b, const std::vector<int> &values) {
+        const bool playing = !b.featureWords[kScoreAttack] && !b.featureWords[kUnseenActive] &&
+                             !b.featureWords[kBossSkipActive] && g_facts.inStage(b);
+        b.featureWords[kKeepingPrisoners] = playing && Value(values, kKeepPrisoners) > 0;
         if (g_debugAt >= 0) {
             const bool may = !b.featureWords[kScoreAttack] && !b.featureWords[kUnseenActive] && !b.featureWords[kBossSkipActive];
             slugdebug::Frame(b, g_facts.makers, may ? values.data() + g_debugAt : nullptr, g_facts.inStage(b), Fix);
@@ -309,7 +315,8 @@ namespace {
             static int before[kFeatures];
             bool more = false;
             for (const Feature f :
-                {kInvincible, kInfHealth, kInfLives, kInfBombs, kInfTime, kStartWeapon, kInfAmmo, kCallVehicle}) {
+                {kInvincible, kInfHealth, kInfLives, kInfBombs, kInfTime, kStartWeapon, kInfAmmo, kCallVehicle,
+                 kKeepPrisoners}) {
                 const int now = b.featureWords[kUnseenActive] ? 0 : Value(values, f);
                 more = more || (now > 0 && before[f] <= 0);
                 before[f] = now;
@@ -434,6 +441,10 @@ int ChosenPoint(const Board &b) {
     return static_cast<int>(b.featureWords[kPointPlus]) - 1;
 }
 
+bool KeepingPrisoners(const Board &b) {
+    return b.featureWords[kKeepingPrisoners] != 0;
+}
+
 int StartWeapon(const Board &b) {
     return static_cast<int>(b.featureWords[kWeaponPlus]) - 1;
 }
@@ -485,6 +496,8 @@ Game MakeGame(const Facts &facts) {
         add(kStartWeapon,
             {"start_weapon", "Cheats", "First weapon", "The weapon every life begins with.", recomp::kFeatureOwn, std::move(choices)});
     }
+    add(kKeepPrisoners, {"keep_prisoners", "Cheats", "Keep POWs",
+                         "Your rescued POWs carry over to your next life.", 0, {}});
     if (facts.infiniteAmmo) {
         add(kInfAmmo, {"infinite_ammo", "Cheats", "Infinite ammo", "Special weapons never run out.", 0, {}});
     }
