@@ -45,6 +45,7 @@ row	rewind_countdown	Training	1	1	Countdown after rewind	Gives you a moment to g
 row	fast_forward_sound	Training	1	1	Sound in fast forward and rewind	Lets you hear the game while you fast forward or rewind.					fast_forward=0;rewind=0
 row	debug_info	Training	1	1	Show game info	Shows numbers like positions over the picture.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Rocket Launcher|Flame Shot|Shotgun|Heavy Machine Gun				
+row	keep_weapon	Cheats	0	1	Keep weapons	Start your next life with your special weapon and remaining ammo.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -112,6 +113,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	D destroys all enemies	Press D to destroy every enemy on the screen. D is V on the keyboard and Y on a gamepad, unless you changed it.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun				
+row	keep_weapon	Cheats	0	1	Keep weapons	Start your next life with your special weapon and remaining ammo.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -179,6 +181,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	D destroys all enemies	Press D to destroy every enemy on the screen. D is V on the keyboard and Y on a gamepad, unless you changed it.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade				
+row	keep_weapon	Cheats	0	1	Keep weapons	Start your next life with your special weapon and remaining ammo.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -246,6 +249,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	D destroys all enemies	Press D to destroy every enemy on the screen. D is V on the keyboard and Y on a gamepad, unless you changed it.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Thunder Cloud				
+row	keep_weapon	Cheats	0	1	Keep weapons	Start your next life with your special weapon and remaining ammo.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -311,6 +315,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	D destroys all enemies	Press D to destroy every enemy on the screen. D is V on the keyboard and Y on a gamepad, unless you changed it.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Thunder Cloud|Two Machine Guns				
+row	keep_weapon	Cheats	0	1	Keep weapons	Start your next life with your special weapon and remaining ammo.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -377,6 +382,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	D destroys all enemies	Press D to destroy every enemy on the screen. D is V on the keyboard and Y on a gamepad, unless you changed it.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Thunder Cloud|Two Machine Guns				
+row	keep_weapon	Cheats	0	1	Keep weapons	Start your next life with your special weapon and remaining ammo.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press D, which is V on the keyboard and Y on a gamepad unless you changed it.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
@@ -437,6 +443,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	Slug attack destroys all enemies	Press Slug attack to destroy every enemy on the screen.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break. Autosave turns off once you've opened it, until you restart the game.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Two Machine Guns|Zantetsu Sword				
+row	keep_weapon	Cheats	0	1	Keep weapons	Start your next life with both special weapons and their remaining ammo.					
 row	infinite_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	invincible	Cheats	0	1	Invincibility	Nothing can hurt you.					
 row	infinite_health	Cheats	0	1	Infinite vehicle armor	Your vehicle never breaks down, however often it gets hit.					
@@ -486,6 +493,7 @@ row	debug_ground	Training	1	1	Show ground lines	Draws the ground as lines. They 
 row	debug_destroy	Training	1	1	Frontal attack destroys all enemies	Press Special / Frontal attack to destroy every enemy on the screen.					
 row	debug_menu	Training	1	1	Enable debug page	Lets you open the makers' debug menu in the game, under Esc > Training > Advanced > Debug. It's mostly in Japanese, and things can break.					
 row	start_weapon	Cheats	0	1	First weapon	Start every life with the weapon you pick.	The game's|Shotgun|Rocket Launcher|Flame Shot|Heavy Machine Gun|Laser Gun|Enemy Chaser|Iron Lizard|Drop Shot|Super Grenade|Two Machine Guns|Zantetsu Sword				
+row	keep_weapon	Cheats	0	1	Keep weapons	Both special weapons and their ammo carry over to your next life. Switch weapons to use them.					
 row	cheat_ammo	Cheats	0	1	Infinite ammo	Keep your special weapon for as long as you like. It never runs out.					
 row	call_vehicle	Cheats	0	1	Call the Slug	Get a Slug whenever there isn't one around. Press R3, or Backspace on the keyboard.					
 row	cheat_invincible	Cheats	0	1	Invincibility	Nothing can hurt you, but falling into a pit or lava still costs a life.					
@@ -594,6 +602,8 @@ fr	Rocket Launcher	Lance-roquettes
 fr	Flame Shot	Lance-flammes
 fr	Shotgun	Fusil à pompe
 fr	Heavy Machine Gun	Mitrailleuse lourde
+fr	Keep weapons	Garder les armes
+fr	Start your next life with your special weapon and remaining ammo.	Vous gardez votre arme spéciale et ses munitions à votre prochaine vie.
 fr	Infinite ammo	Munitions infinies
 fr	Call the Slug	Appeler le Slug
 fr	Invincibility	Invincible
@@ -616,7 +626,9 @@ fr	Iron Lizard	Lézard de fer
 fr	Drop Shot	Tir rebondissant
 fr	Super Grenade	Super grenade
 fr	Thunder Cloud	Nuage d'orage
+fr	Start your next life with both special weapons and their remaining ammo.	Vous gardez vos deux armes spéciales et leurs munitions à votre prochaine vie.
 fr	Grenades never run out.	Les grenades ne s'épuisent jamais.
+fr	Both special weapons and their ammo carry over to your next life. Switch weapons to use them.	Vous gardez vos deux armes spéciales et leurs munitions à votre prochaine vie. Changez d’arme pour les utiliser.
 fr	Play	Jouer
 fr	Game	Jeu
 fr	Display	Image

@@ -38,6 +38,8 @@ const Row kRows[] = {
 	{"volume", 0, slug::kAudio, "Volume", "How loud the game is. Changes right away.",
 			{"100%", "90%", "80%", "70%", "60%", "50%", "40%", "30%", "20%", "10%", "Muted"}},
 	{"invincible", 0, recomp::layout::kCheats, "Invincibility", "Nothing can hurt you.", {}},
+	{"keep_weapon", 0, recomp::layout::kCheats, "Keep weapons",
+	 "Start your next life with both special weapons and their remaining ammo.", {}},
 	{"infinite_ammo", 0, recomp::layout::kCheats, "Infinite ammo", "Special weapons never run out.", {}},
 	{"infinite_health", 0, recomp::layout::kCheats, "Infinite vehicle armor",
 			"Your vehicle never breaks down. Its armor fills back up after every hit.", {}},

@@ -87,6 +87,8 @@ std::vector<Row> ROWS = {
 	{"start_mission", 0, recomp::layout::kTraining, SLUG_MISSION, SLUG_MISSION_WORDS, {SLUG_MISSION_OFF, "Mission 2", "Mission 3", "Mission 4", "Mission 5"}},
 	{"start_point", 0, recomp::layout::kTraining, SLUG_PART, "Pick where your first mission starts. That can be the beginning, one of its later parts, or its boss. The missions after it start at the beginning. To go there right now, use Start there.", {"Beginning", "Part 2", "Part 3", "Part 4", "Part 5", "Boss"}},
 	{"start_weapon", 0, recomp::layout::kCheats, "First weapon", "The weapon you have at the start of every life.", {WEAPONS6}},
+	{"keep_weapon", 0, recomp::layout::kCheats, "Keep weapons",
+	 "Start your next life with both special weapons and their remaining ammo.", {}},
 	{"infinite_ammo", 0, recomp::layout::kCheats, "Infinite ammo", "Special weapons never run out.", {}},
 	{"invincible", 0, recomp::layout::kCheats, "Invincibility", "Nothing can hurt you.", {}},
 	{"infinite_health", 0, recomp::layout::kCheats, "Infinite vehicle armor", "Your vehicle never breaks down. Its armor fills back up after every hit.", {}},
@@ -118,7 +120,11 @@ int run6(int i) {
 	if (!running) return -1;
 	if (slugattack::Timed()) switch (i) { case S_DIFFICULTY: case S_LIVES: case S_TIME: case S_CONTINUE: case S_BLOOD: return set6(i); }	// (a Speedrun: the player's own)
 	switch (i) {
-	case S_DIFFICULTY: case S_LIVES: case S_TIME: case S_START: case S_POINT: case S_REWIND: case S_FAST: case S_INVINCIBLE: case S_AMMO: case S_BOMBS: case S_INFLIVES: case S_CLOCK: case S_MODE: case S_WHERE: case S_FIRST: case S_ARMOR: case S_BOXES: case S_DEBUGINFO: case S_DEBUGGROUND: case S_DEBUGKILL: case S_DEBUGMENU: return 0;	// (the arcade's 4, 3 and 60, Hard; no tools)
+	case S_DIFFICULTY: case S_LIVES: case S_TIME: case S_START: case S_POINT: case S_REWIND: case S_FAST:
+	case S_INVINCIBLE: case S_AMMO: case S_BOMBS: case S_INFLIVES: case S_CLOCK: case S_MODE:
+	case S_WHERE: case S_FIRST: case S_GUN: case S_ARMOR: case S_BOXES: case S_DEBUGINFO:
+	case S_DEBUGGROUND: case S_DEBUGKILL: case S_DEBUGMENU:
+		return 0;
 	case S_CONTINUE: case S_BLOOD: return 1;	// (Off, White)
 	case S_PRESET: case S_SHAPE: case S_AREA: case S_COINS: return set6(i);
 	}

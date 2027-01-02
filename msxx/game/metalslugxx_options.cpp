@@ -45,6 +45,7 @@ REXCVAR_DEFINE_INT32(start_weapon, 0, "Options", "First weapon: weapon number, 0
 REXCVAR_DEFINE_BOOL(cheat_invincible, false, "Options", "Invincibility");
 REXCVAR_DEFINE_BOOL(no_continue, false, "Options", "Continue: off");  // (metalslugxx_own.cpp)
 REXCVAR_DEFINE_BOOL(cheat_lives, false, "Options", "Infinite lives");
+REXCVAR_DEFINE_BOOL(keep_weapon, false, "Options", "Keep weapons");
 REXCVAR_DEFINE_BOOL(cheat_ammo, false, "Options", "Infinite ammo");
 REXCVAR_DEFINE_BOOL(cheat_grenades, false, "Options", "Infinite grenades");
 REXCVAR_DEFINE_BOOL(cheat_time, false, "Options", "Infinite time");
@@ -77,6 +78,34 @@ uint16_t R16(uint32_t a) { return uint16_t(g_mem[a] << 8 | g_mem[a + 1]); }
 void W16(uint32_t a, uint16_t v) {
   g_mem[a] = uint8_t(v >> 8);
   g_mem[a + 1] = uint8_t(v);
+}
+
+bool CanKeep() {
+  return !metalslugxx::AttackOn() && (g_mem[kStart] == 1 || g_mem[kStart] == 7) &&
+         g_mem[kStart + 4] != 0xFF && !R32(0x82D30330);
+}
+
+struct Inventory {
+  uint8_t weapon[2];
+  uint16_t rounds[2];
+
+  bool Any() const { return weapon[0] || weapon[1]; }
+};
+
+Inventory pending[2] = {};
+bool restoring[2] = {};
+
+Inventory Remember(uint32_t root) {
+  Inventory saved{};
+  if (!REXCVAR_GET(keep_weapon) || !CanKeep()) return saved;
+  const uint32_t state = R32(root + 0xC0);
+  if (!state) return saved;
+  for (int i = 0; i < 2; ++i) {
+    // The round count in the selected slot is stale until the player switches.
+    saved.rounds[i] = R16(state + (g_mem[state + 0x5A] == i + 1 ? 0x54 : 0x60 + i * 2));
+    if (saved.rounds[i]) saved.weapon[i] = g_mem[state + 0x5C + i];
+  }
+  return saved;
 }
 
 bool Down(int key) {
@@ -252,6 +281,7 @@ extern "C" REX_FUNC(sub_8224A4C8) {
     g_mem[kStart + 5] = uint8_t(std::max(metalslugxx::AttackOnly() - 1, 0));
     g_mem[kStart + 7] = 0;
   }
+  pending[0] = pending[1] = {};
   g_begins[0] = own;
   g_begins[1] = own && g_mem[kStart] == 7;
   msxx_select_done();
@@ -277,12 +307,62 @@ extern "C" REX_FUNC(sub_82248D10) {
   __imp__sub_82248D10(ctx, base);
 }
 
-// A player begins a life: the game has just given the pistol; the chosen weapon comes the way an item gives it.
+// The ordinary death and the alternate removal path both discard the player's inventory.
+extern "C" REX_FUNC(__imp__sub_82285ED8);
+extern "C" REX_FUNC(sub_82285ED8) {
+  const uint32_t root = ctx.r3.u32;
+  if (root == kPlayer || root == kPlayer + kNextPlayer) pending[root != kPlayer] = Remember(root);
+  __imp__sub_82285ED8(ctx, base);
+}
+
+extern "C" REX_FUNC(__imp__sub_8228A758);
+extern "C" REX_FUNC(sub_8228A758) {
+  const uint32_t root = ctx.r3.u32;
+  const bool player = root == kPlayer || root == kPlayer + kNextPlayer;
+  const Inventory before = player ? Remember(root) : Inventory{};
+  __imp__sub_8228A758(ctx, base);
+  if (player && R32(root + 8) == 0x822060D8) pending[root != kPlayer] = before;
+}
+
+// The game takes a life, initializes the pistol and applies Leona's shared inventory in this call.
+// Write each player's own slots last. As with Leona, switch from the pistol to use them.
 extern "C" REX_FUNC(sub_8227C3C8);
+extern "C" REX_FUNC(__imp__sub_8222AD38);
+extern "C" REX_FUNC(sub_8222AD38) {
+  const uint32_t place = R32(ctx.r3.u32 + 0xC0);
+  const unsigned p = place ? g_mem[place] : 2;
+  if (p >= 2) {
+    __imp__sub_8222AD38(ctx, base);
+    return;
+  }
+  const Inventory saved = pending[p];
+  pending[p] = {};
+  restoring[p] = saved.Any() && g_mem[place + 23] && REXCVAR_GET(keep_weapon) && CanKeep();
+  __imp__sub_8222AD38(ctx, base);
+  if (!restoring[p]) return;
+  restoring[p] = false;
+  const uint32_t state = R32(kPlayer + p * kNextPlayer + 0xC0);
+  if (!state || g_mem[state + 1] != p) return;
+  // Fio may already be holding a fresh machine gun. Unequip it before replacing her slots.
+  if (g_mem[state + 0x5A]) {
+    PPCContext own = ctx;
+    own.r1.u64 = ctx.r1.u32 - 1024;
+    own.r3.u64 = p;
+    own.r4.u64 = own.r5.u64 = 0;
+    sub_8227C3C8(own, base);
+  }
+  for (int i = 0; i < 2; ++i) {
+    g_mem[state + 0x5C + i] = saved.weapon[i];
+    W16(state + 0x60 + i * 2, saved.rounds[i]);
+  }
+}
+
+// A player begins a life: the game has just given the pistol; the chosen weapon comes the way an item gives it.
 extern "C" REX_FUNC(__imp__sub_8228BA38);
 extern "C" REX_FUNC(sub_8228BA38) {
   const uint32_t state = R32(ctx.r3.u32 + 192);
   __imp__sub_8228BA38(ctx, base);
+  if (state && g_mem[state + 1] < 2 && restoring[g_mem[state + 1]]) return;
   if (const int weapon = REXCVAR_GET(start_weapon); weapon > 0 && !metalslugxx::AttackOn() && (g_mem[kStart] == 1 || g_mem[kStart] == 7) && !R32(0x82D30330) && state && g_mem[state + 0x54] == 0xFF) {  // (0xFF..: it has the pistol)
     PPCContext own = ctx;
     own.r1.u64 = ctx.r1.u32 - 1024;

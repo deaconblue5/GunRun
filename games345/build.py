@@ -140,7 +140,7 @@ def build_game(number):
     # The translated game: a few files are changed and compiled here, the rest is ready-made
     translated = PRIVATE / 'translated' / number
     translated_flags = [
-        *margin, *include(ENGINE / 'runtime', translated / '68k', translated / 'z80'), *ENGINE_FLAGS, '-O2',
+        *margin, *include(HERE, ENGINE / 'runtime', translated / '68k', translated / 'z80'), *ENGINE_FLAGS, '-O2',
     ]
     changed = [build.cc(file, translated_flags) for file in calls.patch(number)]
     replaced = {'config.obj', *(file.name for file in changed)}

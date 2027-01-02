@@ -317,6 +317,41 @@ namespace {
         }
         return false;
     }
+    // Capture before the game discards the gun. The lives counter still includes the current life.
+    constexpr uint32_t kDropWeaponPc = 0x025A3C, kLoseLifePc = 0x02598A;
+    bool RememberWeapon(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        const int side = c.a[6] == kStatus[1] ? 1 : c.a[6] == kStatus[0] ? 0 : -1;
+        if (side < 0 || !Playing(b, side)) return false;
+        const int number = Byte(b, kSoldier[side] + 0x71);
+        if (number >= 1 && number <= 4) {
+            runngun::RememberWeapon(b, side, number, SWord(b, kSoldier[side] + 0x82));
+        }
+        return false;
+    }
+
+    bool LostLife(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        for (int side = 0; side < 2; side++) {
+            if (c.a[6] == kStatus[side]) {
+                runngun::LostLife(b, side, Byte(b, kStatus[side] + 0x77) > 1);
+            }
+        }
+        return false;
+    }
+
+    // First weapon has already run. Leave its choice alone when there was nothing to keep.
+    bool RestoreWeapon(M68K &c) {
+        Board &b = static_cast<Board &>(c.bus);
+        const int side = c.a[6] == kSoldier[1] ? 1 : c.a[6] == kSoldier[0] ? 0 : -1;
+        if (side < 0) return false;
+        const auto saved = runngun::TakeWeapon(b, side);
+        if (saved.number < 1 || saved.number > 4 || !Playing(b, side)) return false;
+        SetByte(b, kSoldier[side] + 0x71, static_cast<uint8_t>(saved.number));
+        SetWord(b, kSoldier[side] + 0x82, saved.shots);
+        return false;
+    }
+
     void InfiniteAmmo(Board &b) {
         for (int side = 0; side < 2; side++) {
             const uint32_t weapon = Byte(b, kSoldier[side] + 0x71);
@@ -588,6 +623,9 @@ namespace {
                 AddHook(kWavePc, "wave", Wave);
                 AddHook(kArrivalPc, "arrival", Arrival);
                 AddHook(kNewLifePc, "new life", NewLife);
+                AddHook(kNewLifePc, "restore weapon", RestoreWeapon);
+                AddHook(kDropWeaponPc, "remember weapon", RememberWeapon);
+                AddHook(kLoseLifePc, "lost life", LostLife);
             }
         };
         f.stage = CurrentStage;

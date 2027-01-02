@@ -7,6 +7,7 @@
 #include "../../../runtime/native68k.h"
 #include "../../../runtime/runngun.h"
 #include "songs.h"
+#include "../respawn.h"
 #include "../../shared/slug_boss_neo.h"
 
 #include <algorithm>
@@ -332,7 +333,13 @@ namespace {
         Board &b = static_cast<Board &>(c.bus);
         const int pick = runngun::StartWeapon(b);
         const int side = c.a[0] == kSoldier[1] ? 1 : c.a[0] == kSoldier[0] ? 0 : -1;
-        if (pick >= 0 && pick < static_cast<int>(std::size(kWeaponNumbers)) && Byte(b, kBiosMode) == 2 && side >= 0) {
+        if (side < 0 || Byte(b, kBiosMode) != 2) return false;
+        uint16_t shots = 0;
+        const int saved = runngun::TakeWeapon(b, side, shots);
+        if (saved >= 2 && saved <= 16 && Playing(b, side)) {
+            GiveWeapon(b, side, saved);
+            SetWord(b, kArms[side] + 0xA, shots);
+        } else if (pick >= 0 && pick < static_cast<int>(std::size(kWeaponNumbers))) {
             GiveWeapon(b, side, kWeaponNumbers[pick]);
         }
         return false;
@@ -458,6 +465,16 @@ namespace {
         return f;
     }
 } // namespace
+
+// The soldier drops the gun before the status object spends a spare life.
+void respawn::RememberWeapon(M68K &c) {
+    Board &b = static_cast<Board &>(c.bus);
+    const int side = c.a[6] == kSoldier[1] ? 1 : c.a[6] == kSoldier[0] ? 0 : -1;
+    if (side < 0 || !Playing(b, side)) return;
+    const int weapon = Byte(b, kArms[side] + 3);
+    const bool keep = Byte(b, kStatus[side] + 0x7F) > 0 && weapon >= 2 && weapon <= 16;
+    runngun::SaveWeapon(b, side, weapon, keep ? SWord(b, kArms[side] + 0xA) : 0);
+}
 
 const Game &ThisGame() {
     static const Game game = [] {
