@@ -180,7 +180,7 @@ bool Hooked() {
     if (slugattack::Rush()) return true;
     if (slugattack::On()) return Get("vulcan_fix") > 0 && slugvulcan::Hooks(); /* The only one a run may have */
     if (board.featureWords[slugdebug::kWritten] & slugdebug::kOurs) return true; /* 2: its makers' menu */
-    for (const char *name : {"start_stage", "start_point", "start_weapon", "call_vehicle"})
+    for (const char *name : {"start_stage", "start_point", "start_weapon", "call_vehicle", "keep_prisoners"})
         if (Get(name) > 0) return true;
     if (Get("vulcan_fix") > 0 && slugvulcan::Hooks()) return true;
     return Get("hit_boxes") > 0 || (Get("invincible") > 0 && landed);

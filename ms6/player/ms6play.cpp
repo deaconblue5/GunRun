@@ -45,6 +45,7 @@
 #include "libretro.h"
 #include <array>
 #include "menu6.h"
+#include "../respawn.h"
 #include "over6.h"
 #include "wait6.h"
 #include "slug_crt.h"
@@ -394,6 +395,8 @@ static int tool(int row) { return slugattack::On() ? 0 : set6(row); }	// (no too
 static const unsigned char WEAPON6[] = {0, 2, 3, 4, 5, 6, 12, 13, 14, 15, 18, 19};
 // First weapon: at the start of a life (a new game, a continue, one life fewer) the weapon is put into the first of the two places, with the rounds its own pick-up gives (Easy: twice as many)
 static void firstWeapon(unsigned char *ram, bool fresh) {
+	static Respawn6 history;
+	history.step(ram, fresh, set6(S_POW));
 	static struct { unsigned char lives, in, due, over; unsigned since; } was[2];
 	for (int p = 0; p < 2; p++) {
 		auto &w = was[p]; const unsigned char lives = ram[0x3d3b07 + p * 0x100], in = ram[0x3d3b10 + p * 0x100] == 1 && ram[0x3d3b0d + p * 0x100] == 2 ? 1 : 0; const unsigned o = 0x3bce20 + p * 0xb4; unsigned fn, d; memcpy(&fn, ram + o + 8, 4); memcpy(&d, ram + o + 0xb0, 4);
@@ -539,7 +542,8 @@ static slugsound::FastSound fastSound; static std::vector<int16_t> fastPlayed;	/
 namespace runs {
 constexpr int kBlock = 60, kKeeps = 6; constexpr double kRate = 59.8266;
 constexpr char kMagic[8] = {'M', 'S', '6', 'R', 'U', 'N', '1', 0};
-constexpr int kKept[] = {S_AMMO, S_INVINCIBLE, S_ARMOR, S_INFLIVES, S_BOMBS, S_CLOCK, S_FIRST, S_START, S_WHERE, S_MODE};	// (what of the settings changes the game as it goes on)
+constexpr int kKept[] = {S_AMMO, S_INVINCIBLE, S_ARMOR, S_INFLIVES, S_BOMBS, S_CLOCK, S_FIRST, S_START,
+	S_WHERE, S_MODE, S_POW};
 struct Step { unsigned b[2]; };	// (b[0] bit 31: a step the game shows for two sixtieths)
 struct Run { std::string facts; std::vector<int> set; std::vector<unsigned char> state; std::vector<Step> steps; std::vector<uint64_t> blocks; uint64_t end = 0; };
 enum { kNone, kRecords, kPlays };
@@ -594,6 +598,7 @@ static bool read(const std::string &name, Run &r) {
 	n = (uLongf)head[3]; r.state.resize(n); if (uncompress(r.state.data(), &n, state.data(), (uLong)state.size()) != Z_OK || n != head[3]) return false;
 	size_t p = 0; const auto take = [&](auto &to, size_t each) { uint64_t bytes; if (body.size() - p < 8) return false; memcpy(&bytes, &body[p], 8); p += 8; if (bytes > body.size() - p || bytes % each) return false; to.resize(bytes / each); memcpy(to.data(), body.data() + p, bytes); p += bytes; return true; };
 	std::vector<uint64_t> end; if (!take(r.facts, 1) || !take(r.set, 4) || !take(r.steps, sizeof(Step)) || !take(r.blocks, 8) || !take(end, 8) || end.size() != 1) return false;
+	if (r.set.size() == 10) r.set.resize(std::size(kKept));	// recordings from before the new settings
 	r.end = end[0]; return !r.steps.empty() && r.set.size() == std::size(kKept);
 }
 static std::vector<std::string> labels() {

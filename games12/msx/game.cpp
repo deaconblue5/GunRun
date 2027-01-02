@@ -191,6 +191,16 @@ namespace {
         }
     }
 
+    // Skip only the call that clears this player's count and special rescues before a life is taken.
+    // The mission still clears both players' records on its own.
+    constexpr uint32_t kLosePrisonersPc = 0x0C95D0;
+    bool LosePrisoners(M68K &c) {
+        const Board &b = static_cast<Board &>(c.bus);
+        if (!runngun::KeepPrisoners(b) || !InStage(b)) return false;
+        c.pc = kLosePrisonersPc + 6;
+        return true;
+    }
+
     bool FirstMission(M68K &c) {
         Board &b = static_cast<Board &>(c.bus);
         const int want = runngun::TargetStage(b);
@@ -539,6 +549,7 @@ namespace {
             if (!added) {
                 added = true;
                 AddHook(kFirstMissionPc, "first mission", FirstMission);
+                AddHook(kLosePrisonersPc, "prisoners lost", LosePrisoners);
                 AddHook(kNewLifePc, "new life", NewLife);
                 AddHook(kTestAttackPc, "attack tested", TestAttack);
                 AddHook(kTestPickupPc, "item tested", TestPickup);
@@ -562,6 +573,7 @@ namespace {
         f.infiniteAmmo = InfiniteAmmo;
         f.invincible = Invincible;
         f.infiniteHealth = InfiniteArmour;
+        f.canKeepPrisoners = true;
         f.infiniteLives = InfiniteLives;
         f.infiniteBombs = InfiniteGrenades;
         f.infiniteTime = InfiniteTime;

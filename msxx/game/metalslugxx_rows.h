@@ -106,6 +106,7 @@ inline const std::vector<Row>& Rows() {
       {"start_weapon", {"Cheats", "First weapon", "The weapon you have at the start of every life.",
                         {"The game's", "Shotgun", "Rocket Launcher", "Flame Shot", "Heavy Machine Gun", "Laser Gun", "Enemy Chaser", "Iron Lizard", "Drop Shot", "Super Grenade", "Two Machine Guns", "Zantetsu Sword"}},
        {"0", "2", "3", "4", "5", "6", "12", "13", "14", "15", "18", "19"}},
+      {"keep_prisoners", {"Cheats", "Keep POWs", "Your rescued POWs carry over to your next life."}, kSwitch},
       {"cheat_ammo", {"Cheats", "Infinite ammo", "Your weapon never runs out."}, kSwitch},
       {"call_vehicle", {"Cheats", "Call the Slug", "Press R3 (Backspace on the keyboard) to bring in a Slug when there isn't one around."}, kSwitch},
       {"cheat_invincible", {"Cheats", "Invincibility", "Nothing can hurt you, but falling into a pit or lava still costs a life."}, kSwitch},

@@ -133,6 +133,15 @@ namespace {
         return false;
     }
 
+    // Only the death path clears this player's count here. Mission scoring and resets use other instructions.
+    constexpr uint32_t kLosePrisonersPc = 0x025A44;
+    bool LosePrisoners(M68K &c) {
+        const Board &b = static_cast<Board &>(c.bus);
+        if (!runngun::KeepPrisoners(b) || !InStage(b)) return false;
+        c.pc = kLosePrisonersPc + 2;
+        return true;
+    }
+
     // Invincibility: an attack that lands on a soldier or the Slug ends as it does on one that has just come back to
     // life (028624), without the flashing that goes with the game's own count of those frames
     bool Landed(M68K &c) {
@@ -580,6 +589,7 @@ namespace {
                 AddHook(kTestTouchPc, "touch tested", TestTouch);
                 AddHook(kTestPickupPc, "pickup tested", TestPickup);
                 AddHook(kTestZonePc, "zone tested", TestZone);
+                AddHook(kLosePrisonersPc, "prisoners lost", LosePrisoners);
                 AddHook(kLandedPc, "attack landed", Landed);
                 AddHook(kMoveCameraPc, "camera moves", MoveCamera);
                 AddHook(kSoldierEntersPc, "soldier enters", SoldierEnters);
@@ -605,6 +615,7 @@ namespace {
         f.callVehicle = CallSlug;
         f.invincible = [](Board &, bool) {}; // (Landed asks runngun::Protected)
         f.infiniteHealth = InfiniteArmour;
+        f.canKeepPrisoners = true;
         f.infiniteLives = InfiniteLives;
         f.infiniteBombs = InfiniteGrenades;
         f.infiniteTime = InfiniteTime;
