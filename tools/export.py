@@ -11,9 +11,12 @@ BUILT={'GunRun.exe':'GunRun.exe',**{f'{g}.exe':'slug-go.exe' for g in(*G,'mslug6
 TAKE=re.compile(r'(SDL3\.dll|LICENSE[\w-]*\.txt|THIRD_PARTY_NOTICES\.md|intro/[\w-]+\.png|licenses/[\w.-]+\.txt|engine/(SDL2|SDL3|libc\+\+|libunwind|librashader|D3DX9_43|librexruntime|flycast_libretro|ms6_game)\.dll|engine/(ms6play|metalslugxx)\.exe|engine/(shaders|borders)/.+|engine/xx/[^/]+\.(map|obj|soft|glow))$')
 h=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
 def files(d):return {f.relative_to(d).as_posix():f for f in sorted(d.rglob('*')) if f.is_file()}
+# A previous trial may predate these presets or contain older versions of them.
+shaders = {'engine/shaders/' + name: path for name, path in B.bundled_shaders().items()}
 if len(sys.argv)==3 and sys.argv[1]=='parts':
     n={k:f for k,f in files(Path(sys.argv[2])).items() if TAKE.match(k)}
     for k in('licenses/FAAC-LGPL-2.1.txt','licenses/video-encoders.txt','engine/shaders/LICENSES.md'):assert k in n or (A/k).is_file(),(k,'is missing there and in parts/')
+    n.update(shaders)
     for k,f in n.items():(A/k).parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(f,A/k)
     print(len(n),'files taken; in parts/ and not there:',[k for k in files(A) if k not in n][:12]);sys.exit()
 if len(sys.argv)!=2:sys.exit(__doc__)
@@ -22,7 +25,7 @@ run=subprocess.run(['powershell','-NoProfile','-Command','Get-CimInstance Win32_
 if str(T).lower()+'\\' in run:sys.exit('NOT exported: the launcher or a game of that folder is open')
 want={l.split()[1]:l.split()[0] for l in (B.P/'expected.txt').read_text().splitlines() if l.strip()}
 if bad:=[p for p in sorted(set(BUILT.values())) if not (B.OUT/p).is_file() or h(B.OUT/p)!=want.get(p)]:sys.exit(f'NOT exported: not built, or not as in the list of checksums: {bad} (tools/build_all.py)')
-F={**files(A),**{k:B.OUT/p for k,p in BUILT.items()}}
+F={**files(A),**shaders,**{k:B.OUT/p for k,p in BUILT.items()}}
 for need in('SDL3.dll','LICENSE.txt','THIRD_PARTY_NOTICES.md','licenses/FAAC-LGPL-2.1.txt','engine/SDL2.dll','engine/ms6play.exe','engine/metalslugxx.exe','engine/shaders/LICENSES.md'):assert need in F,('missing in parts/',need)
 if bad:=[k for k in F if k not in BUILT and not TAKE.match(k)]:sys.exit(f'NOT exported: these do not belong in a trial: {bad}')
 for k,f in F.items():(T/k).parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(f,T/k)

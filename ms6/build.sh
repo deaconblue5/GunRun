@@ -81,5 +81,6 @@ player() {
 	cd "$O"; [ $SYSTEM != android ] || { "$CXX" $PLAYLINK -o "$OUT/libmslug6.so" ./*.o "$ENCODERS" "$SDLLIB" $SYSLIBS; return; }	# (the app has the shaders and the other libraries)
 	"$CXX" $PLAYLINK "${utf8[@]}" ms6play.o menu6.o buttons6.o over6.o wait6.o menu.o shade6.o shading.o border.o settings.o attack.o hdr.o capture.o music6.o soundtrack.o music.o decoders.o "$ENCODERS" "$SDLLIB" "$ZLIBLIB" -o "$OUT/ms6play$EXE" $SYSLIBS
 	cp "$SDLLIB" "$OUT/"; [ "$LIBRASHADER" = none ] || cp "$LIBRASHADER" "$OUT/"; cp -r "$PRIVATE/parts/engine/shaders" "$PRIVATE/parts/engine/borders" "$OUT/"
+	cp -r "$SHARED/shaders/lola-retro" "$OUT/shaders/"
 }
 for part in $PARTS; do $part; echo "$part done"; done

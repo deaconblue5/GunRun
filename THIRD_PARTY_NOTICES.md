@@ -125,7 +125,11 @@ copyright (c) chyyran and its contributors. Its C header, `third_party/librashad
 `liblibrashader.so` in the Android app is built from its source too. Its license is `licenses/librashader-MPL-2.0.txt`, and
 the app shows it under System, Licenses.
 
-The presets are RetroArch's [slang-shaders](https://github.com/libretro/slang-shaders) (commit `2b0530b`), with the
+[Lola Retro](https://github.com/zoran123456/lola-retro) by Zoki is distributed under the
+[MIT licence](shared/shaders/lola-retro/LICENSE.txt). GunRun uses the seven passes of the Lite flat RGB
+preset with settings for Metal Slug. The licence is also in `shaders/lola-retro/LICENSE.txt` beside the preset.
+
+The other presets are RetroArch's [slang-shaders](https://github.com/libretro/slang-shaders) (commit `2b0530b`), with the
 files they use, in the app's `Resources/shaders` (`tools/shaders.py`). Each file's licence is its own, stated at its
 top: crt-geom-mini (after cgwg's crt-geom), CRT Royale (TroggleMonkey), CRT Guest (guest(r), Dr. Venom) and zfast-crt,
 CRT Light (Greg Hogan) GPL-2.0-or-later; CRT Lottes (Timothy Lottes), scanline-fract (hunterk) and

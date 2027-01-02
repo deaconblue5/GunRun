@@ -45,8 +45,16 @@ inline const std::vector<Row>& Rows() {
                         {"Normal", "Stretch to fill", "Integer scale"}}, {"0", "1", "2"}},  // (not kept itself: kHidden's two are)
       {"fullscreen", {"Display", "Full screen", "Off shows the game in a window. Changes right away."}, kSwitch},
       {"shader", {"Display", "Shader", "Makes the picture look like an old monitor, using RetroArch's shaders. CRT Geom is a curved arcade monitor. CRT Lottes is bright and slightly curved. CRT Guest is flat and sharp. CRT Royale is the closest to a real monitor's glass, and the slowest. CRT Light suits slower computers. CRT Newpixie adds ghosting, a slight curve and color fringes. Scanlines adds only the lines. Bilinear softens the whole picture, Bicubic a bit less, and Sharp bilinear only the edges of the pixels. xBRZ and ScaleFX smooth out the pixels instead.",
-                  {"Off", "CRT Geom", "CRT Lottes", "CRT Royale", "CRT Guest", "CRT Light", "CRT Newpixie", "Scanlines: light", "Scanlines: strong", "Scanlines: OSSC", "Scanlines: dark", "Sharp bilinear", "Bilinear", "Bicubic", "xBRZ", "ScaleFX"}},
-       {"", "shaders/crt/crt-geom.slangp", "shaders/crt/crt-lottes.slangp", "shaders/crt/crt-royale.slangp", "shaders/crt/crt-guest-advanced-fast.slangp", "shaders/crt/zfast-crt.slangp", "shaders/crt/newpixie-crt.slangp", "shaders/scanlines/scanline-fract.slangp", "shaders/interpolation/sharp-bilinear-scanlines.slangp", "shaders/slug/scanlines-ossc.slangp", "shaders/slug/scanlines-dark.slangp", "shaders/slug/sharp-bilinear.slangp", "shaders/slug/bilinear.slangp", "shaders/slug/bicubic.slangp", "shaders/xbrz/xbrz-freescale-multipass.slangp", "shaders/scalefx/scalefx.slangp"}},
+                  {"Off", "CRT Geom", "CRT Lottes", "CRT Royale", "CRT Guest", "CRT Light", "CRT Newpixie",
+                   "Scanlines: light", "Scanlines: strong", "Scanlines: OSSC", "Scanlines: dark", "Sharp bilinear",
+                   "Bilinear", "Bicubic", "xBRZ", "ScaleFX", "Lola Retro"}},
+       {"", "shaders/crt/crt-geom.slangp", "shaders/crt/crt-lottes.slangp", "shaders/crt/crt-royale.slangp",
+        "shaders/crt/crt-guest-advanced-fast.slangp", "shaders/crt/zfast-crt.slangp",
+        "shaders/crt/newpixie-crt.slangp", "shaders/scanlines/scanline-fract.slangp",
+        "shaders/interpolation/sharp-bilinear-scanlines.slangp", "shaders/slug/scanlines-ossc.slangp",
+        "shaders/slug/scanlines-dark.slangp", "shaders/slug/sharp-bilinear.slangp", "shaders/slug/bilinear.slangp",
+        "shaders/slug/bicubic.slangp", "shaders/xbrz/xbrz-freescale-multipass.slangp",
+        "shaders/scalefx/scalefx.slangp", "shaders/lola-retro/lola-retro.slangp"}},
       {"screen_flashes", {"Display", "Screen flashes", "The white flashes that fill the screen, for example in some big explosions. Turn them off if they bother your eyes. Smaller flashes, like the ones on enemies you hit, stay.", {"On", "Off"}}, {"true", "false"}},
       {"hdr", {"Display", "HDR", "Brighter highlights on an HDR screen, like the Steam Deck OLED's. Subtle lifts only the brightest parts, Strong the whole bright half. "
                                  "Set the brightness under HDR settings.", {"Off", "Subtle", "Strong"}}, {"false", "subtle", "true"}},

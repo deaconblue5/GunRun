@@ -29,6 +29,7 @@ constexpr SlugShader kSlugShaders[] = {
     {"bicubic", "Bicubic", "slug/bicubic.slangp"},
     {"xbrz", "xBRZ", "xbrz/xbrz-freescale-multipass.slangp"},
     {"scalefx", "ScaleFX", "scalefx/scalefx.slangp"},
+    {"lola-retro", "Lola Retro", "lola-retro/lola-retro.slangp"},
     {"your-own", "Your own", ""},
 };
 static_assert(std::size(kSlugShaders) == kShaderCount);

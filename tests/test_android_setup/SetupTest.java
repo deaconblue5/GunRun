@@ -119,6 +119,10 @@ public final class SetupTest {
             "[features]\nrun_ahead=2\nhdr=1\nsystem_mode_id=aes\nsystem_mode=1\n");
         same("no older number", Setup.written("run_ahead", 1), Map.of("run_ahead_id", "auto", "run_ahead", ""));
         same("no system ROM", new Setup(home, "mslug").noConsole(), true);
+        write(Setup.settings(home), "[features]\nshader=12\n");
+        same("old custom shader", Setup.read(home), Map.of("shader", 17));
+        same("custom shader number", Setup.written("shader", 17), Map.of("shader_id", "your-own", "shader", "12"));
+        same("Lola Retro", Setup.written("shader", 16), Map.of("shader_id", "lola-retro", "shader", ""));
     }
 
     private static void savesOfTheirOwn() throws Exception {
