@@ -37,6 +37,7 @@ static SDL_GameController *s_pad[2];
 static int s_reset;
 
 #include "slug_training.h"
+#include "coop.h"
 void lag_lost(void);
 static int slug_key_taken(SDL_Scancode k);
 static int slug_key_bound(SDL_Scancode k);
@@ -2041,6 +2042,11 @@ bool window_frame(const uint32_t *fb, ng_input_t *in) {
         if (e.type == SDL_CONTROLLERDEVICEADDED) pad_added(e.cdevice.which);
         if (e.type == SDL_CONTROLLERDEVICEREMOVED) pad_removed(e.cdevice.which);
         if (full_event(&e)) continue;
+        // A local menu, rewind or load would stop one board while the other keeps playing.
+        if (slug_coop_active) {
+            if (e.type == SDL_KEYDOWN && e.key.keysym.scancode == SDL_SCANCODE_ESCAPE) return false;
+            continue;
+        }
         capture_event(&e, last);
         state |= slug_state_key(&e);
         const SDL_Scancode key = e.type == SDL_KEYDOWN && !e.key.repeat ? e.key.keysym.scancode : SDL_SCANCODE_UNKNOWN;
@@ -2051,9 +2057,12 @@ bool window_frame(const uint32_t *fb, ng_input_t *in) {
                     0 /* Start and Select together, as in every game */)))
             if (!menu_pointer(last)) return false;
     }
-    slug_app_tools(slug_training_uses(T_REWIND) && !slug_attack_on(), slug_training_uses(T_SET) && !slug_attack_on(),
-        slug_training_uses(T_FAST) && !slug_attack_on(), slug_train_stopped());
-    state |= slug_state_pads();
+    if (!slug_coop_active) {
+        slug_app_tools(slug_training_uses(T_REWIND) && !slug_attack_on(),
+            slug_training_uses(T_SET) && !slug_attack_on(), slug_training_uses(T_FAST) && !slug_attack_on(),
+            slug_train_stopped());
+        state |= slug_state_pads();
+    }
     if (state & 16) return false; // Quit to launcher
     if (state) state_do(state);
 #ifdef SLUG_TEST // SLUG_CRT_ESC=N: Esc is pressed at the Nth frame
@@ -2067,7 +2076,7 @@ bool window_frame(const uint32_t *fb, ng_input_t *in) {
     pointer_frame();
     if (qol_away() && slug_crt_on()) {
         if (!crt_wait(last)) return false;
-    } else if (qol_away() && qol_pauses() && !qol_wait(last))
+    } else if (!slug_coop_active && qol_away() && qol_pauses() && !qol_wait(last))
         return false;
     // The CRT's picture is there for the first time, or it couldn't be made: the menu asks or says so.
     static int seen;
@@ -2088,7 +2097,7 @@ bool window_frame(const uint32_t *fb, ng_input_t *in) {
         lag_seen();
     }
     // Start and Select together always do, as in 3, 4 and 5.
-    if (t_chord() && !menu_pointer(last)) return false;
+    if (!slug_coop_active && t_chord() && !menu_pointer(last)) return false;
     /* Pace to the MVS refresh rate, 59.1856 Hz. */
     uint64_t freq = SDL_GetPerformanceFrequency();
     s_next_tick += (uint64_t)((double)freq / 59.185606 / (slug_train_fast() ? slug_train_fast() : 1));
