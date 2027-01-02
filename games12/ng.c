@@ -18,11 +18,13 @@
 #include <neogeorecomp/bus.h>
 #include <neogeorecomp/cpu.h>
 #include "romload.h"
+#include "coop.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 int ng_cpu_factor = 1, ng_raw_wide;
+int slug_coop_active;
 // Optimized: 2 and 2 Turbo still miss their time in busy places at twice the speed.
 const int ng_optimized = SLUG_GAME == SLUG_MS2 || SLUG_GAME == SLUG_MS2T ? 3 : 2;
 int64_t ng_frame_start;
@@ -86,6 +88,7 @@ static void usage(const char *prog) {
         "  --rom-path DIR        game ROM files (default: roms)\n"
         "  --bios-path DIR       system ROM files (default: the ROM path)\n"
         "  --bios FILE           system ROM (default: the game's, else sp-s2.sp1, MVS Asia/Europe)\n"
+        "  --coop-stdio          exchange inputs with tools/coop.py on stdin and stdout\n"
         "  --headless            no window; run as fast as possible\n"
         "  --record FILE.mp4     pipe frames to ffmpeg\n"
         "  --frames N            stop after N frames\n"
@@ -110,6 +113,7 @@ static int parse_args(int argc, char **argv, options_t *o) {
         if (!strcmp(a, "--rom-path") && next) { o->rom_path = next; i++; }
         else if (!strcmp(a, "--bios-path") && next) { o->bios_path = next; i++; }
         else if (!strcmp(a, "--bios") && next) { o->bios_name = next; i++; }
+        else if (!strcmp(a, "--coop-stdio")) slug_coop_active = 1;
         else if (!strcmp(a, "--headless")) o->headless = 1;
         else if (!strcmp(a, "--record") && next) { o->record = next; i++; }
         else if (!strcmp(a, "--frames") && next) { o->frames = atol(next); i++; }
@@ -742,6 +746,7 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
     ng_cpu_factor = speed && !strcmp(speed,"1") ? ng_optimized : 1;
     ng_raw_wide = raw && !strcmp(raw,"1");
     platform_early_init();
+    slug_coop_active = 0;
     if (parse_args(argc, argv, &o)) return 2;
     if (!custom_dips) slug_settings.freeplay = 1;
     _putenv("MSLUG_LAUNCHER=1");
@@ -764,6 +769,10 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
     _putenv("MSLUG_EXTENDED=0");
 #endif
     if (o.input && load_script(o.input)) return 1;
+    if (slug_coop_active && s_ndbg) {
+        fprintf(stderr, "Co-op scripts may only contain buttons.\n");
+        return 2;
+    }
     /* The window's saved settings; the command line wins. Headless runs
      * never read them, so they behave the same everywhere. */
     if (!o.headless) {
@@ -858,6 +867,7 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
     lag_b.own_size[own] = (unsigned)(last60 - first60);
     lag_init(&lag_b);
     cap12_begin(GAME_NAME);
+    int disconnected = 0;
     for (long frame = slug_train_begins() ? 0 : slug_boot(); o.frames < 0 || frame < o.frames; frame++) {
         ng_input_t in;
         memset(&in, 0, sizeof(in));
@@ -905,6 +915,10 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
         cap12_before(&in);
         if (!slug_train_frame(frame, &in)) {
             cap12_before(&in);
+            if (slug_coop_active && !coop_frame((unsigned)frame, &in)) {
+                disconnected = 1;
+                break;
+            }
             lag_before(&in);
             ran = 1;
             if (s_game->before_frame) s_game->before_frame();
@@ -937,7 +951,7 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
             }
     }
     // If a run was being played, the player's own place is the one that is kept.
-    if (cap12_end(window_wants_restart())) ng_save_here();
+    if (cap12_end(window_wants_restart()) && !slug_coop_active) ng_save_here();
     platform_frame(s_fb, &(ng_input_t){0});
 
     exec_report();
@@ -945,6 +959,7 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
     platform_shutdown();
     video_shutdown();
     audio_shutdown();
+    if (disconnected) return 3;
     const int code = slug_train_exit(0) ? slug_train_exit(0) : window_wants_restart() ? 77 : 0;
 #ifdef __ANDROID__
     extern void window_tell_end(int code);

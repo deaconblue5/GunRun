@@ -408,6 +408,9 @@ They all use the same settings and saves, in the folder `user` next to the progr
 
 Change them on the launcher's Controllers page or in a game's menu.
 
+Developers can also try [two-player online co-op](docs/coop.md) in 1, 2 and X with a separate command-line tool.
+It uses a fixed input delay and starts a fresh game. The regular launcher still plays locally.
+
 | Action | Player 1 | Player 2 | Gamepad (Xbox names) |
 | --- | --- | --- | --- |
 | Move | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | D-pad or left stick |
