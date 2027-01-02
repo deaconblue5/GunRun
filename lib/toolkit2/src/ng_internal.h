@@ -33,7 +33,7 @@ extern int ng_cpu_factor, ng_raw_wide;
 #define NG_BLANK_IRQ_LINE   (ng_frame_start ? NG_VBLANK_LINE : NG_VBLANK_LINE + 8)
 #define NG_SCREEN_W          320       /* the hardware's visible width */
 #define NG_SCREEN_H          224
-#define NG_MAX_SCREEN_W      496       /* widest output: 512 minus one sprite strip */
+#define NG_MAX_SCREEN_W      536       /* Ultra-wide output, the 9-bit sprite ring is still 512. */
 
 /* Output width: NG_SCREEN_W plus equal margins left and right (--width).
  * The margins show what the hardware would draw just off screen. */

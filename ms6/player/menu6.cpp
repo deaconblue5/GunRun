@@ -36,8 +36,11 @@ struct Row { const char *key; int first; const char *tab, *title, *words; std::v
 #define NEXT " Takes effect the next time you start the game."
 std::vector<Row> ROWS = {
 	{nullptr, 2, slug::kPicture, "Preset", SLUG_PRESET60_WORDS, {SLUG_PRESET60_NAMES}},
-	{"shape", 2, slug::kPicture, "Screen shape", "The shape of the picture. 4:3 always uses the original play area. The game restarts right away and picks up where you were.", {"16:9", "16:10", "4:3"}},
-	{"area", 0, slug::kPicture, "Play area", "Full width lets you walk and shoot across the whole picture. Your saves won't carry over to the other play area, but they'll be there when you switch back. "
+	{"shape", 2, slug::kPicture, "Screen shape",
+		"4:3 uses the original play area. 21:9 shows more scenery. The game restarts where you were.",
+		{"16:9", "16:10", "4:3", "21:9"}},
+	{"area", 0, slug::kPicture, "Play area", "Full width lets you walk and shoot up to the 16:9 limits. "
+			"Each play area has its own saves. "
 			"Changing it restarts the game, and you'll be asked first.", {"Full width", "Original"}},
 	{"picture", 0, slug::kPicture, SLUG_SIZE, SLUG_SIZE_WORDS " Changes right away.", {"Off", "On"}},
 	{"black_bars", 0, slug::kPicture, "Arcade black bars", "The arcade game leaves a thin black bar at the top and bottom of the picture. Off shows the level there instead. On keeps the bars, like in the arcade. Changes right away.", {"Off", "On"}},

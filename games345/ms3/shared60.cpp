@@ -780,7 +780,7 @@ void NeoVideo::DrawSprites(int line) {
     if (!monitor && !slugRedraw) leavers::turn(false);
     if (!monitor) fxedge::npre = preclip::resolve(slugRedraw->frame, line, &s.vram[0], fxedge::pre);
     if(monitor)monitor->open(line==kFirstLine);
-    if (monitor) std::fill_n(fxedge::owner[line & 1], 96, 0);
+    if (monitor) std::fill_n(fxedge::owner[line & 1], fxedge::slots, 0);
     auto *actors = monitor ? &ms3edge::trims::current() : nullptr;
     if (actors && line == kFirstLine) actors->start();
     std::memset(buffer, 0, sizeof s.lineBuffer[0]);

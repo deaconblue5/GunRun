@@ -99,6 +99,7 @@ struct Scenes : margin::NoScenes {
         mouth::show(screen, kSea);
         shake::show(screen);
         vram = screen.v;
+        if (screen.line == screen.first && ms3edge::width() == 536) rememberStreet();
     }
 
     static void recolour(const margin::Screen &screen, fxedge::Extra *pre, int n) { sky(screen, pre, n); }
@@ -153,6 +154,46 @@ struct Scenes : margin::NoScenes {
         return 0;
     }
 
+    // The running road is streamed, not one continuous level map. The right
+    // edge reuses strips that are still visible at the far left in 21:9.
+    // Retain the last submitted tile numbers for each layer as its columns
+    // scroll beyond the original viewport. They still use live palette data.
+    struct Street {
+        int first;
+        bool ready[32];
+        int phase[32];
+        uint16_t tiles[32][64];
+    };
+    static inline thread_local Street street[2]{};
+    static void rememberStreet() {
+        bool live[2] = {};
+        for (int i = 0; i < margin::fill.n; ++i) {
+            const auto &l = margin::fill.L[i];
+            if (!l.ok || !stretches(l.base)) continue;
+            const int k = l.base == kTown;
+            live[k] = true;
+            auto &r = street[k];
+            if (r.first != l.first) {
+                r = Street{};
+                r.first = l.first;
+            }
+            int x = 0;
+            for (int j = 0; j < 32; ++j) {
+                const int n = l.first + j;
+                x = vram[0x8200 + n] & 0x40 ? (x + 16) & 511 : vram[0x8400 + n] >> 7;
+                const int dx = ((x - r.phase[j] + 256) & 511) - 256;
+                r.phase[j] = x;
+                if (dx < -24 || dx > 16 || (x >= 320 && x < 389)) r.ready[j] = false;
+                if (x < 64 && !bare(n)) {
+                    std::copy_n(vram + 64 * n, 64, r.tiles[j]);
+                    r.ready[j] = true;
+                }
+            }
+        }
+        for (int k = 0; k < 2; ++k)
+            if (!live[k] && street[k].first) street[k] = Street{};
+    }
+
     static int road(margin::Pick &pick) {
         if (!vram) return 0;
         // A strip beside the screen is given no height, but holds its cells: all 32 are read, at the height of the
@@ -162,9 +203,24 @@ struct Scenes : margin::NoScenes {
             if (vram[0x8200 + n] & 0x3f) y = (0x200 - (vram[0x8200 + n] >> 7)) & 0x1ff;
         for (int n = pick.l.first; y >= 0 && n < pick.l.first + 32; n++) {
             x = vram[0x8200 + n] & 0x40 ? (x + 16) & 0x1ff : vram[0x8400 + n] >> 7;
-            const int u = pick.x - (((x + 128) & 511) - 128);
+            // At 536 pixels the viewport reaches past the 384px signed
+            // boundary. Position the road and skyline modulo the actual
+            // 512px ring, including the 24px covered by both margins.
+            const int u = ms3edge::width() == 536 ? ((pick.x - x) & 511)
+                                                  : pick.x - (((x + 128) & 511) - 128);
             if (u < 0 || u >= 16) continue;
             const int v = (pick.line - y) & 511;
+            if (pick.x < 0 && ms3edge::width() == 536) {
+                const auto &r = street[pick.l.base == kTown];
+                const int j = n - pick.l.first;
+                if (r.first == pick.l.first && r.ready[j] && r.phase[j] == x) {
+                    pick.t = r.tiles[j][2 * (v >> 4)];
+                    pick.a = r.tiles[j][2 * (v >> 4) + 1];
+                    pick.px = u;
+                    pick.py = v & 15;
+                    return 1;
+                }
+            }
             if (pick.x < 160 && bare(n)) {
                 pick.px = u;
                 return before(pick, x, v);

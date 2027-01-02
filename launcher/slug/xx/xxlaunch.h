@@ -35,12 +35,23 @@ inline std::string TablesMark(const Folders &folders) {
     return std::to_string(sum);
 }
 
-inline bool HasScenery(const Folders &folders) {
+inline std::string SceneryMark(const Folders &folders, bool ultra) {
+    return (ultra ? "21x9-v3-" : "") + TablesMark(folders);
+}
+
+inline bool HasScenery(const Folders &folders, bool ultra = false) {
     std::error_code error;
-    const fs::path ready = folders.player / "wide" / "ready";
+    const fs::path ready = folders.player / (ultra ? "uw21" : "wide") / "ready";
     if (!fs::is_regular_file(ready, error)) return false;
     const auto mark = xxcopy::ReadAll(ready);
-    return std::string(mark.begin(), mark.end()) == TablesMark(folders);
+    return std::string(mark.begin(), mark.end()) == SceneryMark(folders, ultra);
+}
+
+inline void MakeScenery(const Folders &folders, const xxcopy::Progress &progress, bool ultra = false) {
+    const fs::path out = folders.player / (ultra ? "uw21" : "wide");
+    xxcopy::Scenery(folders.game, folders.tables, out, progress, ultra);
+    const std::string mark = SceneryMark(folders, ultra);
+    xxcopy::WriteAll(out / "ready", {mark.begin(), mark.end()});
 }
 
 // Unpacks a package (a folder is used where it is) and makes the scenery for the sides of the wide picture. progress is
@@ -56,11 +67,7 @@ inline void Prepare(Folders &folders, const xxcopy::Found &found, const xxcopy::
     else if (!HasGame(folders))
         xxcopy::Package(found.where).Unpack(folders.game, part(0, 40));
     fs::create_directories(folders.player);
-    if (!HasScenery(folders)) {
-        xxcopy::Scenery(folders.game, folders.tables, folders.player / "wide", part(40, 100));
-        const std::string mark = TablesMark(folders);
-        xxcopy::WriteAll(folders.player / "wide" / "ready", {mark.begin(), mark.end()});
-    }
+    if (!HasScenery(folders)) MakeScenery(folders, part(40, 100));
 }
 
 // Which choice of a setting is on

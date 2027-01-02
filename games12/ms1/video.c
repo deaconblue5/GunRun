@@ -17,6 +17,7 @@
  * right half first; they are decoded to one byte per pixel at load time.
  */
 #include "ng_internal.h"
+#include "../screen.h"
 #include "../../shared/extended/layers.h"
 #include <stdlib.h>
 #include <string.h>
@@ -205,7 +206,7 @@ int ng_screen_w = NG_SCREEN_W;
 
 /* Screen column of hardware X `x`: the left margin shows the X values
  * just below 512 (sprite X wraps at 512). */
-static int screen_x(int x) { return (x + (ng_screen_w - NG_SCREEN_W) / 2) & 0x1FF; }
+static int screen_x(int x) { return slug_screen_x(x, ng_screen_w); }
 
 /* Sprite copies the game asked for this frame (ng_game_t.extend), grouped
  * by the slot they copy: slot n's are s_extra[s_extra_at[n]..s_extra_at[n+1]). */
@@ -365,7 +366,7 @@ static void draw_column(uint32_t *row, int n, int sx, int sprite_line, int rows,
         int c = ((attr ^ flip) & 1) ? gfx[15 - i] : gfx[i];
         if (c && colour) c = colour;
         if (c && px < ng_screen_w && !(flash && pal[c]==0xff00bd00u)) row[px] = pal[c];
-        px = (px + 1) & 0x1FF;
+        px = ng_screen_w == SLUG_ULTRA_WIDTH ? px + 1 : (px + 1) & 0x1FF;
     }
 }
 
@@ -383,7 +384,7 @@ typedef struct {
 } margin_column;
 typedef struct {
     int count, pass_y, custom, zone, origin, direction, truss_x, truss_y, hub_pal[3];
-    margin_column col[10];
+    margin_column col[24];
 } margin_layer;
 /* Inline map identity and world origin are supplied by the scroll manager.
  * The external strip contains palette indices, never a captured screen. */
@@ -446,7 +447,7 @@ static int ring_byte(uint32_t p) {
 static void retained_column(margin_layer *out, uint32_t r, int slot,
                             int index, int x, int cy) {
     int height=ring_byte(r+0x32+index)&63;
-    if (!height || out->count>=10) return;
+    if (!height || out->count >= (ng_screen_w == SLUG_ULTRA_WIDTH ? 24 : 10)) return;
     int offset=bus_peek16(r+0x24)+ring_byte(r+0x52+index);
     margin_column *c=&out->col[out->count++];
     c->sx=x; c->top=cy;
@@ -582,9 +583,11 @@ static void match_strips(terrain_view *v,int edge,int dir,int first,int *choice)
         if (keep >= 0 && holes[t][keep] > v->seam[side].kept[y & 63].holes + 2) keep = -1;
         for (int k = 0; k < N; k++) {
             int distance = k + MIN_SHIFT, cost = k * 3 + (keep >= 0 && k != keep ? 1000000 : 0);
+            if (ng_screen_w == SLUG_ULTRA_WIDTH && distance < 112) cost += 2500000;
             for(int j=0;j<16;j+=2) {
                 uint32_t p=sample_tile(a,x,j);
-                for(int q=-3;q<40;q+=(q<1?1:7)) {
+                const int end = ng_screen_w == SLUG_ULTRA_WIDTH && distance >= 112 ? SLUG_ULTRA_SIDE : 40;
+                for (int q = -3; q < end; q += q < 1 ? 1 : 7) {
                     int z=distance-1-q;
                     uint32_t other=samples[j>>1][z];
                     if (q==0) cost+=2*difference(p,other);
@@ -973,7 +976,9 @@ static void prepare_margins(void) {
     int margin=(ng_screen_w-320)/2;
     memset(at_slot,0,sizeof at_slot);
     carrier=signal_x=0; wrapped_count=0; memset(stale_slot,0,sizeof stale_slot);
-    if (margin<=0 || margin>80) return;
+    if (margin <= 0 || (margin > 80 && margin != SLUG_ULTRA_SIDE)) return;
+    const int columns = margin == SLUG_ULTRA_SIDE ? 24 : 10;
+    const int last_column = margin == SLUG_ULTRA_SIDE ? 8 : 5;
     collect_wrapped_scenery();
     read_next_layers();
     for (int i=0;i<4;i++) {
@@ -1208,7 +1213,7 @@ static void prepare_margins(void) {
             int choice[16], matched=0;
             int start_j=side && (!(cx&15) || (bounded && edge>=w))?0:1;
             const int handover=side && (map==0x91b82 || map==0x91d3c);
-            for (int j=handover?0:start_j;j<=5 && out->count<10;j++) {
+            for (int j = handover ? 0 : start_j; j <= last_column && out->count < columns; j++) {
                 int world=left+(side ? 20+j : -j);
                 int x=16*world-cx+margin;
                 if (x>=ng_screen_w || x+16<=0) break;
@@ -1221,6 +1226,21 @@ static void prepare_margins(void) {
                 }
                 int located=(lspc_vram[0x8400+slot]>>7)==((x-margin)&511);
                 int submitted=located && (lspc_vram[0x8200+slot]&63);
+                // Final Mission's bridge: the cloud bank is a loop of sixteen
+                // columns. A ring slot at the opposite edge can have been
+                // cleared already. Recover the page in its own parallax phase.
+                if (margin == SLUG_ULTRA_SIDE && map == 0x9376c && w == 16 && h == 16 && (world < 0 || world >= w)) {
+                    margin_column *c = &out->col[out->count++];
+                    c->sx = x;
+                    c->top = cy;
+                    for (int t = 0; t < 16; t++) {
+                        int y = first + t;
+                        if (y < 0 || y >= h) continue;
+                        uint32_t p = data + 4u * (((unsigned)world & 15u) * 16u + (unsigned)y);
+                        if (map_address(p)) put_cell(c, t, (terrain){bus_peek16(p), bus_peek16(p + 2)});
+                    }
+                    continue;
+                }
                 /* Camera shake can cross zero repeatedly. Keep the
                  * outgoing ring on both sides of zero, even after a
                  * new foreground has replaced the visible map. */
@@ -1323,8 +1343,8 @@ static void prepare_margins(void) {
                 }
                 /* Second river truss. Finish the flange and underside
                  * only where the outermost live girder is still present. */
-                if(map==0x9396a && w==72 && h==18 && world==68 && x>=margin+320 && cx<=736 && out->count<9 &&
-                   lookup(v,66,5).tile==0xc8c7 && lookup(v,66,6).tile==0xc8cb){
+                if(map==0x9396a && w==72 && h==18 && world==68 && x>=margin+320 && cx<=736 &&
+                   out->count < columns - 1 && lookup(v,66,5).tile==0xc8c7 && lookup(v,66,6).tile==0xc8cb){
                     margin_column *c=&out->col[out->count++];
                     c->sx=x;c->top=cy;
                     for(int t=0;t<16;t++){
@@ -1774,7 +1794,7 @@ static void draw_margins(uint32_t *row,int line,const margin_layer *layer) {
         int y=layer->pass_y+line;
         int pad=(ng_screen_w-320)/2;
         if(y>=0 && y<1360) for(int side=0;side<(layer->custom==4 ? 1 : 2);side++){
-            for(int d=0;d<pad;d++) {
+            for (int d = 0; d < pad && d < 48; d++) {
                 int x=side ? pad+320+d : pad-1-d+layer->origin;
                 if (x < 0) break;
                 uint16_t pen=layer->custom==2 ? (y<264 ? woods[side][d][y] : 0) : pass[side][d][y];
@@ -1927,7 +1947,7 @@ static void draw_side(uint32_t *row, int n, int x, int sprite_line, int rows, in
             b = ng_screen_w;
         }
     }
-    uint32_t keep[64];
+    uint32_t keep[128];
     if (b > a) memcpy(keep, row + a, (size_t)(b - a) * 4);
     draw_column(row, n, sx, sprite_line, rows, zoom_y, zoom_x, NULL);
     if (b > a) memcpy(row + a, keep, (size_t)(b - a) * 4);

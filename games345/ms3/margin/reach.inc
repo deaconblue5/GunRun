@@ -91,7 +91,8 @@ inline void rect(std::vector<uint8_t> &program, int i, int l, int r) {
 // (demo.h)
 inline void mode(std::vector<uint8_t> &program, const uint8_t *ram) {
     static const char *off = std::getenv("NEOGEOMP_REACH");
-    const int pad = (ms3edge::width() - 320) / 2;
+    // 21:9 shows more scenery, with the same play area as 16:9.
+    const int pad = std::min(40, (ms3edge::width() - 320) / 2);
     if (pad <= 0 || program.size() < 0x110000) return;
     const bool play = margin::demo::playing(ram);
     if (off && *off == '0') return;
@@ -109,7 +110,7 @@ inline void frame(std::vector<uint8_t> &program, uint8_t *ram) {
     using ms3rom::detail::rw;
     using ms3rom::detail::rl;
     using ms3rom::detail::s16;
-    const int pad = (ms3edge::width() - 320) / 2;
+    const int pad = std::min(40, (ms3edge::width() - 320) / 2);
     if (pad > 0 && off && *off == '0') mode(program, ram);
     if (pad <= 0 || (off && *off == '0') || program.size() < 0x110000) return;
     auto put = [&](int i, int l, int r) { rect(program, i, l, r); };

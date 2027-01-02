@@ -19,7 +19,7 @@ inline const std::vector<Same> &Table() {
         {"xx_lives", "lives", {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}}, {"blood", "blood_white", {0, 1}},
         {"play_time", "play_time", {0, 1, 2, 3}}, {"continues", "no_continue", {0, 1}},
         {"xx_language", "user_language", {0, 1, 2, 3, 4, 5, 6, 7}}, {"boot", "skip_logos", {0, 1}},
-        {"shape", "widescreen", {0, 1, 2}}, {"area", "play_area", {0, 1}}, {"picture", "present_letterbox", {0, 1}},
+        {"shape", "widescreen", {0, 1, 2, 3}}, {"area", "play_area", {0, 1}}, {"picture", "present_letterbox", {0, 1}},
         {"integer_scale", "present_integer_lines", {0, 1}}, {"input_lag", "input_lag", {0, 1}}, {"hdr", "hdr", {0, 1, 2}},
         {"vsync", "screen_vsync", {0, 1}}, {"fps60", "fps60", {0, 1}}, {"volume", "audio_volume", {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}},
         {"music_volume", "music_volume", {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}}, {"effects_volume", "effects_volume", {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}},

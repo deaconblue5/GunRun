@@ -22,6 +22,7 @@
 #include "settings.h"
 #include "../runtime/slug_shader_names.h"
 #include "../../shared/slug_operator.h"
+#include "../../shared/slug_screen.h"
 #include "../../shared/slug_qol.h"
 #include "../../shared/slug_lag.h"
 #include <algorithm>
@@ -76,10 +77,11 @@ static const std::vector<recomp::FeatureInfo> &Settings() {
     const unsigned flags = recomp::kFeatureLauncher;
     static const std::vector<recomp::FeatureInfo> list = [] {
         std::vector<recomp::FeatureInfo> all = {
-            {"shape", "Game", "Screen shape", "The shape of the picture. The arcade games were 4:3.", flags,
-                {"16:9", "16:10", "4:3"}},
+            {"shape", "Game", "Screen shape",
+                "4:3 is the arcade picture. 21:9 shows more scenery. You may see objects appear at the sides.", flags,
+                {"16:9", "16:10", "4:3", "21:9"}},
             {"area", "Game", "Play area",
-                "Full width lets you walk and shoot across the whole wide picture. "
+                "Full width lets you walk and shoot farther, up to the 16:9 limits. "
                 "Original shows the same wide picture, but you can only go as far as you could in the "
                 "arcade. 4:3 always uses Original. Each has its own saves, because a save includes the game's limits "
                 "and only works in the play area it was made in.",
@@ -527,7 +529,7 @@ int main(int argc, char **argv) {
         const std::vector<int> values = recomp::FeatureValues(ini, Settings());
         // On a CRT the picture is the arcade's own, whatever is chosen: shared/slug_crt.h.
         const bool on_crt = crt.On(CrtWish(values, Settings()));
-        const int width = on_crt ? 320 : values[kShape] == 0 ? 400 : values[kShape] == 1 ? 360 : 320;
+        const int width = on_crt ? 320 : slug_screen_width(values[kShape]);
         // 0: 4:3. 1: wide picture with the original play area. 2: wide picture, full width.
         const int view = width == 320 ? 0 : values[kArea] == 0 ? 2 : 1;
         const bool fast = values[kSpeed] == 0;
@@ -577,9 +579,7 @@ int main(int argc, char **argv) {
         SetEnvironmentVariableW(L"SLUG_ATTACK_TABLE", (folder / "saves" / "score_attack.txt").c_str());
         SetEnvironmentVariableA("SLUG_ATTACK_KIND",
             (std::string("area=") + (view == 2 ? "full" : "original") + " shape=" +
-                (width == 400          ? "16:9"
-                        : width == 360 ? "16:10"
-                                       : "4:3") +
+                slug_screen_label(width) +
                 " machine=" + (console ? "console" : "arcade") +
                 (id == "mslug2" ? turbo ? " version=turbo" : " version=original" : ""))
                 .c_str());
@@ -680,7 +680,8 @@ int main(int argc, char **argv) {
                 return Fail(id, why);
             program = ProgramOf(engine, turbo ? "mslug2t" : id);
             SetEnvironmentVariableA("SLUG_SETUP",
-                (std::to_string(fast) + " " + std::to_string(view) + " " + (width == 400 ? "1" : "0") +
+                (std::to_string(fast) + " " + std::to_string(view) + " " +
+                    (width == SLUG_ULTRA_WIDTH ? "2" : width == 400 ? "1" : "0") +
                     (full || on_crt ? " 1" : " 0"))
                     .c_str());
             // Straight to the title: the number of frames to skip, up to the last empty picture before the title. With

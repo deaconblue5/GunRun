@@ -8,10 +8,10 @@
 #include <cstdint>
 
 namespace howto {
-constexpr int kM = 48;
+constexpr int kM = 108;
 inline thread_local bool on = false;
 inline thread_local uint64_t built = 0;        // The strips the margins were made from
-inline thread_local uint8_t pens[224][2 * kM]; // left margin -48..-1, then right 320..367; palette 0x10
+inline thread_local uint8_t pens[224][2 * kM]; // left margin, then right margin; palette 0x10
 inline thread_local uint32_t rgb[224][2 * kM];
 // The dark area behind the window stops 18 pixels from the picture's edges (rows 8 to 213). In a wide picture it stops
 // 18 from the wide picture's edges, so the margins have both shades and the picture's own outer 18 columns become dark.

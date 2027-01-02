@@ -60,7 +60,7 @@ void wrote60(unsigned index, uint16_t was, uint16_t now, int64_t clock) {
     }
 }
 
-static uint32_t late[2][400 * 224];
+static uint32_t late[2][SLUG_ULTRA_WIDTH * 224];
 // The last two of the game's own.
 static int at, full;
 static int want = -1;
@@ -278,7 +278,7 @@ const uint32_t *show60(const uint32_t *real, int size) {
             fwrite(real, 4, size, f);
         }
     }
-    if (on60 != 2 || size > 400 * 224) {
+    if (on60 != 2 || size > SLUG_ULTRA_WIDTH * 224) {
         if (getenv("FPS60_FLIP") && getenv("FPS60_SHOWN")) shown60(real, size, "own");
         return real;
     }

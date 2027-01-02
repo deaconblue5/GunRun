@@ -11,6 +11,7 @@ inline int width() {
     static const int mode=[](){
         const char *p=std::getenv("NEOGEOMP_WIDTH");
         if (!p) return 320;
+        if (!std::strcmp(p, "536")) return 536;
         return std::strcmp(p,"400")==0?400:std::strcmp(p,"360")==0?360:320;
     }();
     return mode;

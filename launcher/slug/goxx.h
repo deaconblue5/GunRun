@@ -59,10 +59,10 @@ inline std::vector<recomp::FeatureInfo> Settings(const std::vector<recomp::Featu
         if (setting.name == "shader") all.push_back(setting);
     for (recomp::FeatureInfo &setting : all) {
         if (setting.name == "shape")
-            setting.description = "The shape of the picture. 4:3 is the original picture.";
+            setting.description = RowOf("widescreen")->shown.words;
         if (setting.name == "area")
             setting.description =
-                "Full width lets you walk and shoot across the whole wide picture. "
+                "Full width lets you walk and shoot farther, up to the 16:9 limits. "
                 "Original shows the same wide picture, but you can only go as far as you could in the "
                 "original game. 4:3 always uses Original.";
         if (setting.name == "blood") setting.description = RowOf("blood_white")->shown.words;
@@ -195,6 +195,19 @@ inline int Run(const std::string &id, const fs::path &engine, const fs::path &ro
         wish.height = 480;
         wish.rate = 60;
         const bool on_crt = crt.On(wish);
+        const bool ultra = !on_crt && At(ini, settings, "shape") == SLUG_SHAPE_ULTRA;
+        if (ultra) SetEnvironmentVariableA("MSXX_WIDE", "3");
+        if (ultra) {
+            try {
+                if (!xxlaunch::HasScenery(folders, true)) {
+                    xxwait::Window progress(full);
+                    xxlaunch::MakeScenery(folders, [&progress](int n) { return progress.Set(n); }, true);
+                }
+            } catch (const std::exception &problem) {
+                if (std::string(problem.what()) == "Cancelled.") return 0;
+                return Fail(id, std::string("Couldn't prepare the ultrawide scenery. ") + problem.what());
+            }
+        }
         fs::remove(crt_choices, error);
         crt.Environment(crt_choices);
         SetEnvironmentVariableW(L"SLUG_WINDOW", on_crt ? nullptr : (fs::absolute(folder) / "window.txt").c_str());
@@ -236,6 +249,11 @@ inline int Run(const std::string &id, const fs::path &engine, const fs::path &ro
             arguments.push_back(L"--video_mode_width=640");
             arguments.push_back(L"--video_mode_height=480");
         }
+        if (ultra) {
+            arguments.push_back(L"--video_mode_width=1720");
+            arguments.push_back(L"--video_mode_height=720");
+            arguments.push_back(L"--draw_resolution_scale_x=2");
+        }
         if (four_three && !on_crt) arguments.push_back(L"--resolution_scale=2");  // (sharp menus)
         bool sized = on_crt;
         // The window's last size, if it was for the same shape of the picture. The game writes it (src/ui/window.cpp).
@@ -249,8 +267,8 @@ inline int Run(const std::string &id, const fs::path &engine, const fs::path &ro
                 sized = true;
             }
         }
-        if (four_three && !sized) {
-            arguments.push_back(L"--window_width=960");
+        if ((four_three || ultra) && !sized) {
+            arguments.push_back(ultra ? L"--window_width=1720" : L"--window_width=960");
             arguments.push_back(L"--window_height=720");
         }
         // The Muted switch of the launcher is only for this start.

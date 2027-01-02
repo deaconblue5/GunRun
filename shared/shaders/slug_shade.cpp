@@ -1,3 +1,4 @@
+#include "../slug_screen.h"
 #include <cstring>
 // SPDX-License-Identifier: GPL-3.0-only
 // slug_shade.h and slug_shader_menu.h, the way to 3, 4 and 5's own shader code for 1, 2 and X: port/shading.cpp draws
@@ -318,8 +319,9 @@ void display_place(int ow, int oh, int w, int stretch, SDL_Rect *at) {
         slug_crt_place(ow, oh, 224, &at->x, &at->y, &at->w, &at->h);
         return;
     }
-    const bool wide = w == 360 || w == 400;
-    const int aw = wide ? 16 : 4, ah = w == 400 ? 9 : w == 360 ? 10 : 3; // 4:3: the cabinet's shape
+    const bool wide = w == 360 || w == 400 || w == SLUG_ULTRA_WIDTH;
+    const int aw = w == SLUG_ULTRA_WIDTH ? 43 : wide ? 16 : 4;
+    const int ah = w == SLUG_ULTRA_WIDTH ? 18 : w == 400 ? 9 : w == 360 ? 10 : 3;
     const bool integer = display.values[0] != 0; // As in 3, 4 and 5: the place is in games345/main.cpp
     if (stretch) {
         at->w = ow;

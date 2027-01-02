@@ -844,7 +844,7 @@ static void next60(void) {
 // The end of a real picture, which is never changed here. Makes the halfway one from the picture before, for show60.
 // Counts the points of the picture that differ from the one before.
 static int fresh60(const uint32_t *fb) {
-    KEPT static uint32_t had[400 * 224] = {0};
+    KEPT static uint32_t had[SLUG_ULTRA_WIDTH * 224] = {0};
     int d = 0;
     for (int y = 0; y < 224; y++) {
         uint32_t *h = had + y * ng_screen_w;

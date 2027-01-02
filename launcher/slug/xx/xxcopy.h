@@ -444,6 +444,19 @@ public:
 
     bool Has(const std::string &name) const { return files_.count(name) != 0; }
 
+    // Some levels only need extra scenery for 21:9, so have no table for the narrower shapes.
+    std::vector<std::string> Maps() const {
+        std::vector<std::string> maps;
+        for (const auto &file : files_) {
+            const std::string &name = file.first;
+            if (name.size() != 14 || name.compare(0, 6, "MS7MST") || name.compare(10, 4, ".tex")) continue;
+            const auto number = name.substr(6, 4);
+            if (number.find_first_not_of("0123456789") == std::string::npos && Has("MS7MST" + number + ".pal"))
+                maps.push_back(number);
+        }
+        return maps;
+    }
+
     Bytes Get(const std::string &name) const {
         const auto found = files_.find(name);
         Need(found != files_.end(), "The game's data file misses a map.");
@@ -559,7 +572,7 @@ public:
     // Returns the contents of wide/<map>.bin. Each pixel beyond the end of the map is copied from a place in the map
     // that our tables name, and its colour is corrected a little. The result is cut into pages of 128 x 128 with the
     // map's own palettes.
-    Bytes Pack(std::vector<Table> tables) const {
+    Bytes Pack(std::vector<Table> tables, bool ultra = false) const {
         std::sort(tables.begin(), tables.end(), [](const Table &a, const Table &b) { return a.name < b.name; });
 
         struct Src {
@@ -712,6 +725,38 @@ public:
                         }
                     }
             }
+            // Past the end of the map, keep any scenery from our tables. Fill the rest of the outer page
+            // by reflecting the nearest strip. Use the same source positions for each animation frame.
+            if (ultra && width >= 128 && layer.rows * frame_count <= 48) {
+                for (int direction : {-1, 1}) {
+                    const int start = direction > 0 ? int(width) : -1;
+                    for (int y = 0; y < height; ++y) {
+                        int edge = start;
+                        while (std::abs(edge - start) < 128 && added[0].count({edge, y})) edge += direction;
+                        const int left = 128 - std::abs(edge - start);
+                        if (!left) continue;
+                        const auto sample = [&](int frame, int x) -> int64_t {
+                            if (x >= 0 && x < width) {
+                                const uint32_t colour = pick(frame, x, y);
+                                return colour ? int64_t(colour & 0xffffffu) : kClear;
+                            }
+                            const auto &made = added[size_t(frame)];
+                            const auto found = made.find({x, y});
+                            return found == made.end() ? kClear : found->second;
+                        };
+                        if (sample(0, edge - direction) == kClear && sample(0, edge - 2 * direction) == kClear)
+                            continue;
+                        for (int d = 0; d < left; ++d) {
+                            const int x = edge + direction * d;
+                            if (added[0].count({x, y})) continue;
+                            for (int frame = 0; frame < frame_count; ++frame) {
+                                const int64_t value = sample(frame, edge - direction * (1 + d));
+                                if (value != kClear) added[size_t(frame)].emplace(std::pair{x, y}, value);
+                            }
+                        }
+                    }
+                }
+            }
             std::set<std::pair<int, int>> where;
             for (const auto &pixel : added[0]) where.insert({Down(pixel.first.first), Down(pixel.first.second)});
             std::set<int> all_banks;
@@ -844,6 +889,8 @@ public:
                 }
             }
         }
+        // Leave room for the original map. If the extra page will not fit, keep the regular margins.
+        if (ultra && pages.size() > 280) return Pack(std::move(tables));
         Need(pages.size() <= 1024 - 720, "Too much scenery for one map.");
         Bytes out{'X', 'X', 'W', 'D'};
         const auto put = [&](int value) {
@@ -869,8 +916,9 @@ public:
 };
 
 // Makes the scenery of all maps. game: the folder with default.xex. tables: our .map, .obj, .soft and .glow files. out: the
-// folder wide/.
-inline int Scenery(const fs::path &game, const fs::path &tables, const fs::path &out, const Progress &progress = {}) {
+// folder wide/ or uw21/.
+inline int Scenery(const fs::path &game, const fs::path &tables, const fs::path &out, const Progress &progress = {},
+    bool ultra = false) {
     std::map<std::string, std::vector<fs::path>> by_map;
     for (const auto &entry : fs::directory_iterator(tables)) {
         const std::string name = entry.path().filename().string(), extension = entry.path().extension().string();
@@ -882,13 +930,15 @@ inline int Scenery(const fs::path &game, const fs::path &tables, const fs::path 
     }
     Need(!by_map.empty(), "Our scenery tables are missing.");
     const Archive archive(game / "media" / "__gmdat.xzp");
+    if (ultra)
+        for (const auto &name : archive.Maps()) by_map.try_emplace(name);
     fs::create_directories(out);
     int done = 0;
     for (const auto &[name, files] : by_map) {
         Need(!progress || progress(done * 100 / int(by_map.size())), "Cancelled.");
         std::vector<Map::Table> map_tables;
         for (const fs::path &file : files) map_tables.push_back({file.filename().string(), ReadAll(file)});
-        WriteAll(out / (name + ".bin"), Map(archive, name).Pack(std::move(map_tables)));
+        WriteAll(out / (name + ".bin"), Map(archive, name).Pack(std::move(map_tables), ultra));
         ++done;
     }
     if (progress) progress(100);

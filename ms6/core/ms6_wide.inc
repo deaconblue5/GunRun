@@ -31,12 +31,12 @@ extern "C" __declspec(dllimport) int __stdcall SetThreadPriority(void *, int);
 #endif
 #include <map>
 #include <set>
-int ms6_wide_width();	// aot_boot.cpp
 namespace ms6wide
 {
-// The wide picture's width: 854 (16:9) or 768 (16:10), said by the host (MS6_WIDTH). All that depends on it comes from here
-static int side() { static const int s = (ms6_wide_width() - 640 + 3) / 4; return s; }	// more at each side, in the game's own 320 wide units: 54 or 32
-static const float MARGIN_L = -(ms6_wide_width() - 640) / 2.f, MARGIN_R = 640.f - MARGIN_L;	// -107..747 or -64..704
+// The extra 21:9 scenery must not affect shots, floor tests or the lifetime of an enemy.
+static bool ultra() { return ms6_wide_width() == 1146; }
+static int side() { return ms6_wide_width() == 768 ? 32 : 54; }
+static const float MARGIN_L = -(ms6_wide_width() - 640) / 2.f, MARGIN_R = 640.f - MARGIN_L;	// in 640 x 480 coordinates
 constexpr u32 LIST_COUNT = 0x8C6E5300, LIST_SLOT = 0x8C6E5304, LIST_QUAD = 0x8C6E54E4;
 constexpr int LIST_MAX = 120, ADDED_MAX = 110;
 constexpr u32 STAGE = 0x8C3FB922;	// u16
@@ -98,7 +98,7 @@ int pictureStage = -1;
 struct Spare { int id; u32 used; } spare[SPARE_MAX];
 u32 clockNow, patchedAt, patchedWas;
 struct RowEnd { bool any; int col; u32 slot; Vtx q[4]; };
-struct LayerEnds { int layer, width, height; bool loops; u32 map; RowEnd row[2][8]; } ends;
+struct LayerEnds { int layer, width, height; bool loops; u32 map; RowEnd row[2][16]; } ends;
 
 static int grassTurn;	// which of its 8 pictures stage 0's front grass shows
 static void keepPicture(Sh4Context *ctx)	// 8C011D4C: a texture is sent to video memory
@@ -463,7 +463,7 @@ static void foldAt(u32 slot, const Vtx *q, float axis, int side, float depth = 1
 static void repeatStrip(u32 slot, const Vtx *q, float a, float b, int side)
 {
 	const float px = (q[2].x - q[0].x) / 256.f, w = b - a;
-	for (int n = 0; n < 4; n++)
+	for (int n = 0; n < (ultra() ? 9 : 4); n++)
 	{
 		const float l = side == 0 ? a - (n + 1) * w : b + n * w;	// tile columns
 		const bool flip = (n & 1) == 0;
@@ -807,7 +807,7 @@ static void finishLayer()
 	if (ends.layer < 0)
 		return;
 	for (int side = 0; side < 2; side++)
-		for (int row = 0; row < 8; row++)
+		for (int row = 0; row < (ultra() ? 16 : 8); row++)
 		{
 			const RowEnd& e = ends.row[side][row];
 			if (!e.any || (side == 0 ? e.q[0].x <= MARGIN_L : e.q[2].x >= MARGIN_R))
@@ -989,7 +989,7 @@ static void tileTested(Sh4Context *ctx, u32 quad, bool ring5)
 		memset(&ends, 0, sizeof(ends));
 		ends.layer = layer; ends.width = width; ends.loops = loops; ends.height = (int)rd32(sp + 116); ends.map = rd32(sp + 124);
 	}
-	if (row >= 0 && row < 8 && (s32)rd32(rd32(sp + 148)) == -1)
+	if (row >= 0 && row < (ultra() ? 16 : 8) && row < ends.height && (s32)rd32(rd32(sp + 148)) == -1)
 		for (int side = 0; side < 2; side++)
 		{
 			RowEnd& e = ends.row[side][row];
@@ -1033,9 +1033,10 @@ static void tileTested(Sh4Context *ctx, u32 quad, bool ring5)
 		Vtx m[4];
 		for (int k = 0; k < 4; k++)
 		{
-			const int t = (side ? 0 : 128) + (k >= 2 ? 128 : 0);
+			const int span = ultra() ? 256 : 128;
+			const int t = (side ? 0 : 256 - span) + (k >= 2 ? span : 0);
 			m[k] = q[k & 1];
-			m[k].x = at + (k >= 2 ? 128 : 0) * px - (side ? 0 : 128) * px;
+			m[k].x = at + (k >= 2 ? span : 0) * px - (side ? 0 : span) * px;
 			m[k].u += (q[2 + (k & 1)].u - q[k & 1].u) * t / 256.f;
 			m[k].z *= 1.0001f;
 		}
@@ -1083,7 +1084,15 @@ static void tileTested(Sh4Context *ctx, u32 quad, bool ring5)
 	if (stage == 18)
 	{	// Mission 5's opening: pictures of 32..704 and, on the nearer layers, 32..1344; the rest is filler
 		const float x0 = q[0].x - col * (q[2].x - q[0].x), px = (q[2].x - q[0].x) / 256.f;
-		const bool ends2 = col == 2 && (s32)rd32(rd32(sp + 124) + (row + 3 * (int)rd32(sp + 116)) * 4) < 0;
+		const bool shortRow = (col == 2 || (ultra() && col == 1)) && (width <= 3 || id0(sp, row, 3) < 0);
+		const bool ends2 = col == 2 && shortRow;
+		// During the zoom out, continue the neighbouring tile beyond the old 224 and 192 pixel strips.
+		if (ultra() && col == 1)
+		{
+			if (!made[0]) foldAt(slot, q, x0 + 32 * px, 0);
+			if (!made[1] && (shortRow || layer == 1))
+				foldAt(slot, q, x0 + 704 * px, 1, shortRow ? 1.0001f : 0.9999f);
+		}
 		if (made[col >= 2])
 			;
 		else if (col == 0)
@@ -1395,8 +1404,13 @@ static void hook(u32 pc, Sh4Context *ctx)
 			widenWalk();
 		}
 		for (u32 a : { 0x8C0CCABCu, 0x8C0CCD80u })
-			if (const u32 v = rd32(a), end = ms6_wide_width() == 768 ? 0x44300000 : 0x443AC000; v != end && (v == 0x44200000 || v == 0x443AC000 || v == 0x44300000))	// 640 (or a save's 747, 704)
+		{
+			// The right edge may still be at a previous save's width (640, 704, 747 or 893).
+			const u32 end = ultra() ? 0x445F4000 : ms6_wide_width() == 768 ? 0x44300000 : 0x443AC000;
+			const u32 v = rd32(a);
+			if (v != end && (v == 0x445F4000 || v == 0x44200000 || v == 0x443AC000 || v == 0x44300000))
 				WriteMem32(a, end);
+		}
 		for (u32 a : { 0x8C2E9D4Cu, 0x8C2E9D54u })	// Mission 1's boss: a plain brown block in the front layer's map, right of what 4:3 ever shows (columns 4 and 5 of its first row)
 			if (rd32(a) != ~1u)
 				WriteMem32(a, ~1u);	// as the map's other empty places

@@ -1759,7 +1759,9 @@ int main(int argc, char **argv) {
     };
     auto shapeNow = [&](float &sw, float &sh) {
         if(ms3edge::width()!=320 && turnNow()==0){
-            sw=ms3edge::width();sh=sw*(sw==400?9.0f:10.0f)/16.0f;return;
+            sw = ms3edge::width();
+            sh = sw == 536 ? sw * 18.0f / 43.0f : sw * (sw == 400 ? 9.0f : 10.0f) / 16.0f;
+            return;
         }
         const bool sideways = turnNow() % 180 != 0;
         const float visW = static_cast<float>(Hw::kWidth - 2 * cropNow());
@@ -1796,7 +1798,7 @@ int main(int argc, char **argv) {
         h = static_cast<int>(std::lround(sh * scale));
     };
     int startW = 720, startH = 960;
-    windowSizeFor(0, startW, startH);
+    windowSizeFor(ms3edge::width() == 536 ? 720 : 0, startW, startH);
     // (side art on: the window wide, 16:9, as tall, or the most of the display it may take, for the room beside the
     // picture it is drawn in)
     auto featureOn = [&](const char *name) { return FeatureIndex(name) < features.size() && features[FeatureIndex(name)] != 0; };
@@ -5612,7 +5614,7 @@ int main(int argc, char **argv) {
     // by the CPU's way: wantPixels), and shown: by the frame's run, and again while stopped (pauseShown)
     bool shadeReading = false; // (the picture is on its way to the shader's thread: hw.StartShadeRead)
     std::vector<uint32_t> shadePicture(Hw::kWidth * Hw::kHeight); // (that thread's, between shading->Wait()s; `standing` too)
-    std::vector<uint32_t> shadeWide;                              // The wide picture, its sides drawn: 360 or 400 x 224
+    std::vector<uint32_t> shadeWide;                              // Wide picture with both sides drawn
     struct ShadeDone {
         std::unique_ptr<port::Shading> &shading;
         ~ShadeDone() {
