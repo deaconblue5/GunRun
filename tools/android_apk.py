@@ -110,12 +110,13 @@ def version(repair):
 def make_shaders(file):
     """The PC's shader presets in one file (Shaders.java), with their licences"""
     with zipfile.ZipFile(file, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as packed:
-        for one in sorted(SHADERS.rglob('*')):
-            if one.is_file():
-                text = one.read_bytes()
-                if one.name == 'LICENSES.md':
-                    text = text.replace(b'librashader.dll 0.12.0', b'liblibrashader.so (librashader 0.12.1, built for Android)')
-                packed.writestr(one.relative_to(SHADERS).as_posix(), text)
+        files = {p.relative_to(SHADERS).as_posix(): p for p in SHADERS.rglob('*') if p.is_file()}
+        files.update(slugbuild.bundled_shaders())
+        for name, one in sorted(files.items()):
+            text = one.read_bytes()
+            if one.name == 'LICENSES.md':
+                text = text.replace(b'librashader.dll 0.12.0', b'liblibrashader.so (librashader 0.12.1, built for Android)')
+            packed.writestr(name, text)
     return file
 
 

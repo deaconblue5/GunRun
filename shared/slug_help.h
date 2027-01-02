@@ -60,6 +60,7 @@ inline std::string HelpFor(const std::string &title, const std::string &own) {
         {"Full screen", "", "Fills your whole screen. Turn it off to play in a window."},
         {"Shader", "Makes the picture look like",
             "Makes the picture look like an old arcade monitor or TV. CRT Royale looks the most real but is the slowest. "
+            "Lola Retro gives a flat RGB picture with soft horizontal scanlines. "
             "CRT Light is good for slow computers. Scanlines adds only the lines. xBRZ and ScaleFX smooth out the pixels "
             "instead. You can also use your own presets, from the shaders folder."},
         {"60fps", "",

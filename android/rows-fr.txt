@@ -21,7 +21,7 @@ Play area	Zone de jeu
 Full width lets you walk and shoot all the way across the wide picture. Original stops you where the original game did. 4:3 always uses Original. Each has its own saves.	Toute la largeur permet de marcher et de tirer dans toute l'image large. D'origine t'arrête là où le jeu d'origine le faisait. 4:3 utilise toujours D'origine. Chaque zone a ses propres sauvegardes.
 Full width	Toute la largeur
 Original	D'origine
-Makes the picture look like an old arcade monitor or TV. CRT Royale looks the most real but is the slowest. CRT Light is good for slow computers. Scanlines adds only the lines. xBRZ and ScaleFX smooth out the pixels instead. You can also use your own presets, from the shaders folder.	Donne à l'image l'air d'un vieux moniteur d'arcade ou d'une télé. CRT Royale est le plus vrai mais le plus lent. CRT Light convient aux appareils lents. Scanlines n'ajoute que les lignes. xBRZ et ScaleFX lissent plutôt les pixels. Tu peux aussi utiliser tes propres préréglages, du dossier shaders.
+Makes the picture look like an old arcade monitor or TV. CRT Royale looks the most real but is the slowest. Lola Retro gives a flat RGB picture with soft horizontal scanlines. CRT Light is good for slow computers. Scanlines adds only the lines. xBRZ and ScaleFX smooth out the pixels instead. You can also use your own presets, from the shaders folder.	Donne à l'image l'air d'un vieux moniteur d'arcade ou d'une télé. CRT Royale est le plus vrai mais le plus lent. Lola Retro donne une image RVB plate avec de fines lignes horizontales. CRT Light convient aux appareils lents. Scanlines n'ajoute que les lignes. xBRZ et ScaleFX lissent plutôt les pixels. Tu peux aussi utiliser tes propres préréglages, du dossier shaders.
 Scanlines: light	Scanlines : légères
 Scanlines: strong	Scanlines : fortes
 Scanlines: OSSC	Scanlines : OSSC
@@ -169,6 +169,7 @@ CRT Light
 CRT Newpixie
 xBRZ
 ScaleFX
+Lola Retro
 Overscan
 HDR
 Vulkan

@@ -21,6 +21,15 @@ STEPS={'own':sections.own,'sides':lambda b:sections.sides(b),'gather':lambda b:s
  'gather-lo':lambda b:sections.gather(b,data=b'.data$6a',bss=b'.bss$v6a'),'gather-hi':lambda b:sections.gather(b,data=b'.data$6z',bss=b'.bss$v6z')}
 if LINUX or MAC or ANDROID:STEPS=X.STEPS
 JOBS=X.JOBS if MAC else 3;AR='ar' if NATIVE else str(BIN/'llvm-ar')
+
+
+def bundled_shaders():
+    """Shader files shipped in source, relative to the game's shaders folder."""
+    folder = S / 'shared/shaders/lola-retro'
+    return {f'lola-retro/{path.name}': path for path in sorted(folder.iterdir())
+            if path.suffix in ('.slangp', '.slang', '.inc') or path.name == 'LICENSE.txt'}
+
+
 def inside(p):
     q=os.path.normcase(os.path.abspath(p));return any(q.startswith(os.path.normcase(str(a))+os.sep) for a in ANY)
 def reads(d):

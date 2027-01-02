@@ -32,7 +32,7 @@ final class Setup {
         {"run_ahead", "off|auto|1|2|3|4", "off|1|2|3|4"},
         {"hdr", "off|subtle|strong", "off|strong|subtle"},
         {"shader", "off|crt|crt-lottes|crt-royale|crt-guest|crt-light|crt-newpixie|scanlines-light|scanlines-strong"
-            + "|scanlines-ossc|scanlines-dark|sharp-bilinear|bilinear|bicubic|xbrz|scalefx|your-own",
+            + "|scanlines-ossc|scanlines-dark|sharp-bilinear|bilinear|bicubic|xbrz|scalefx|lola-retro|your-own",
             "off|crt|crt-lottes|crt-royale|crt-guest|crt-light|scanlines-light|scanlines-strong|scanlines-ossc"
                 + "|scanlines-dark|xbrz|scalefx|your-own|crt-newpixie|sharp-bilinear|bilinear|bicubic"},
         {"shader_driver", "auto|vulkan|opengl", "auto|vulkan|opengl"}};
