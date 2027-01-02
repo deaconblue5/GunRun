@@ -1173,7 +1173,7 @@ static void next60(void) {
 static const uint32_t *shot60;
 
 static int fresh60(void) {
-    KEPT static uint32_t had[400 * 224] = {0};
+    KEPT static uint32_t had[SLUG_ULTRA_WIDTH * 224] = {0};
     int d = 0;
     for (int y = 0; y < 224; y++) {
         uint32_t *h = had + y * ng_screen_w;

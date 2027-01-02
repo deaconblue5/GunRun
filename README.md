@@ -275,6 +275,7 @@ own copy in the `roms` folder and GunRun adds it when you start XX, or choose it
 | Metal Slug 6 | Perfect: playable from start to finish |
 | Metal Slug XX | Perfect: playable from start to finish |
 | Widescreen, 16:9 and 16:10 | Working in every game. You may still see small faults at the sides |
+| Ultrawide, 21:9 | Experimental on desktop. The edges can show seams or repeated scenery |
 | Walking and shooting across the whole wide picture | Working in every game |
 | 60fps | Working in every game. Short stretches can still run without the extra pictures |
 | HDR | Working, tested on the Steam Deck OLED and on a Mac |
@@ -299,9 +300,11 @@ log: it's in `user/GunRun/Games/<game>/logs`.
 The arcade games are 4:3. GunRun shows more of the level instead of stretching the picture. The sides are filled with the
 level's own scenery, taken from your copy of the game. Where a game never had anything there, the scenery is continued.
 
-- **Screen shape:** 16:9, 16:10 or the original 4:3. In 4:3 the Neo Geo games can also show the full 320x224 (Overscan).
-- **Play area, Full width:** you walk and shoot across the whole wide picture. Enemies still come at the moment and place
-  they did in the arcade, so they can pop in at the sides ([why](#common-questions)).
+- **Screen shape** offers 16:9, 16:10, the original 4:3 and an experimental 21:9 for ultrawide displays such as
+  3440x1440. In 4:3 the Neo Geo games can also show the full 320x224 (Overscan).
+- **Full width** lets you walk and shoot farther. At 21:9 you see more scenery beyond the 16:9 play area.
+  Enemies still come at the moment and place they did in the arcade, so they can pop in at the sides
+  ([why](#common-questions)).
 - **Play area, Original:** the same wide picture, but you can only go as far as in the arcade.
 - **Demos** play exactly as they were recorded.
 
@@ -491,7 +494,8 @@ game by game, scene by scene. GunRun wouldn't exist without the people above, an
 ### Making a 4:3 game wide
 
 The Neo Geo draws a picture of 320x224 pixels. We draw 400x224 for 16:9, which adds 40 pixels on each side (360x224 for
-16:10).
+16:10). At 21:9 we draw 536x224, adding 108 pixels on each side. Where the map ends, you may see repeated
+scenery. Switching back to a narrower shape leaves your previous settings and saves available.
 
 The Neo Geo has no background layers. Apart from the text on top, everything you see is made of sprites, backgrounds
 included. The console can show 381 of them, with at most 96 on one line, and the game only sets up the ones that fit its

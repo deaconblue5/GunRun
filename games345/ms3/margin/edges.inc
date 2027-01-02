@@ -246,7 +246,8 @@ inline void cloud(const uint16_t *v, const uint8_t *sprites, size_t bytes, const
     for (int i = 0; i < n; i++)
         for (int k = 0; k < 10; k++) {
             const int x = seen[i].x + col[k].x;
-            if ((seen[i].have >> k & 1) || !(x + 16 > 312 || x < -8) || x >= 360 || x <= -56 || fxedge::count == 96)
+            if ((seen[i].have >> k & 1) || !(x + 16 > 312 || x < -8) || x >= 320 + fxedge::outside() ||
+                x <= -16 - fxedge::outside() || fxedge::count == 96)
                 continue;
             fxedge::Extra e{x, (seen[i].y + col[k].y) & 511, col[k].rows, seen[i].priority, {}};
             for (int r = 0; r < e.rows; r++) {
@@ -270,7 +271,7 @@ inline void crests(const uint16_t *v, const uint8_t *sprites, size_t bytes) {
         int x = v[0x8400 + q] >> 7;
         if (x >= 440) x -= 512;
         const int y = (-(t >> 7)) & 511;
-        if (x + 255 >= 319 && x + 255 < 360 && fxedge::count < 96) {
+        if (x + 255 >= 319 && x + 255 < 320 + fxedge::outside() && fxedge::count < 96) {
             fxedge::Extra e{x + 255, y, h, 400, {}}; // A pixel early, over the last one's dark rim
             std::copy_n(&v[64 * q], 2 * h, e.words);
             fxedge::extra[fxedge::count++] = e;
@@ -326,7 +327,7 @@ inline void lift(const uint16_t *v) {
         e.words[7] = w[7];
         e.words[8] = w[8];
         e.words[9] = w[9];
-        for (; e.x < 360 && fxedge::count < 96; e.x += 16) fxedge::extra[fxedge::count++] = e;
+        for (; e.x < 320 + fxedge::outside() && fxedge::count < 96; e.x += 16) fxedge::extra[fxedge::count++] = e;
     }
 }
 

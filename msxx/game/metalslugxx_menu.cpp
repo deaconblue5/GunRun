@@ -66,7 +66,10 @@ bool g_box = false;                // the box at the end of a Score attack inste
 std::map<std::string, std::string> g_kept;  // options.txt, with lines that are not ours
 
 std::string Get(const Row& r) {
-  if (!std::strcmp(r.setting, "widescreen")) return ShapeWord(g_shape_next);
+  if (!std::strcmp(r.setting, "widescreen")) {
+    const auto saved = g_kept.find(r.setting);
+    return saved != g_kept.end() && saved->second == "21:9" ? saved->second : ShapeWord(g_shape_next);
+  }
   if (!std::strcmp(r.setting, "preset")) {
     const auto on = [](const char* name, const char* value) { return rex::cvar::GetFlagByName(name) == value; };
     if (!on("present_letterbox", "true")) return "4";
@@ -113,7 +116,8 @@ void Set(size_t i, int value) {
   for (const auto& [one, other] : {std::pair{"present_letterbox", "present_integer_lines"}, std::pair{"present_integer_lines", "present_letterbox"}})
     if (value && !std::strcmp(r.setting, one) && Now(RowAt(other))) Set(RowAt(other), 0);
   const bool wide = !std::strcmp(r.setting, "widescreen");
-  if (wide) g_shape_next = ShapeOf(v, g_shape_next);  // for the next start; in metalslugxx.ini too
+  // The console still uses its 16:9 mode. The launcher sets the wider viewport on the next start.
+  if (wide) g_shape_next = v == "21:9" ? kShape169 : ShapeOf(v, g_shape_next);
   else rex::cvar::SetFlagByName(r.setting, v);
   if (!std::strcmp(r.setting, "fullscreen") && g_host.fullscreen) g_host.fullscreen(v == "true");
   for (const char* over : {"fps_counter", "input_lag", "input_display", "boss_health"}) if (!std::strcmp(r.setting, over) && g_host.fps_counter) g_host.fps_counter(value != 0);
@@ -633,7 +637,7 @@ void LoadOptions() {
   if (const auto who = g_kept.find("pad_players"); who != g_kept.end()) rex::cvar::SetFlagByName("pad_players", who->second);
   if (const auto wide = g_kept.find("widescreen"); wide != g_kept.end()) {
     LoadConfig();
-    SetShape(ShapeOf(wide->second, config().shape));
+    SetShape(wide->second == "21:9" ? kShape169 : ShapeOf(wide->second, config().shape));
   }
   for (const auto& [name, value] : g_kept) {
     for (const Row& r : Rows()) {

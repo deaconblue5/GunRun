@@ -1,7 +1,7 @@
 // metalslugxx - [Graphics] Widescreen: more of the level at both sides, original scale.
 //
 // The scene is drawn in pixels into a 320x240 target. With a wide shape the target gets Margin() columns more at
-// each side (16:9: 56, 432x240; 16:10: 40, 400x240; 8 px of the finished picture lie past each edge) and
+// each side (16:9 adds 56, 16:10 adds 40, 21:9 adds 128) and
 // every vertex of the scene pass moves right by that, so the original picture is the untouched
 // middle and the extra columns show what the game's own maps and objects have there. Only drawing
 // changes: camera, scrolling, spawning, despawning and hits never read anything set here.
@@ -29,12 +29,22 @@
 REXCVAR_DEFINE_INT32(play_area, 0, "Options", "Widescreen: 0 = the players and their shots reach the picture's edges, 1 = the original's limits");
 
 namespace {
-int Shape() {  // metalslugxx::kShape...
-  static const char* const test = std::getenv("MSXX_WIDE");  // test runs, instead of the setting: 0 = 4:3, 1 = 16:9, 2 = 16:10
-  return test ? (*test == '1' ? 0 : *test == '2' ? 1 : 2) : metalslugxx::config().shape;
+// 0, 1 and 2 are the existing overrides for 4:3, 16:9 and 16:10. 3 widens only the scene.
+char Override() {
+  static const char value = [] {
+    const char* wide = std::getenv("MSXX_WIDE");
+    return wide ? *wide : '\0';
+  }();
+  return value;
+}
+bool Ultra() { return Override() == '3'; }
+int Shape() {
+  if (Ultra()) return metalslugxx::kShape169;
+  if (!Override()) return metalslugxx::config().shape;
+  return Override() == '1' ? 0 : Override() == '2' ? 1 : 2;
 }
 bool Wide() { return Shape() != metalslugxx::kShape43; }
-int Margin() { return Shape() == metalslugxx::kShape1610 ? 40 : 56; }
+int Margin() { return Ultra() ? 128 : Shape() == metalslugxx::kShape1610 ? 40 : 56; }
 int Width() { return 320 + 2 * Margin(); }
 
 uint32_t g_stride = 0;   // of the vertices being written
@@ -96,11 +106,12 @@ void msxx_wide_present_texels(int u, int v) {
   g_texel_v = v;
 }
 
-// Final quad (called from msxx_force_integer_playfield_scale): exactly 3x, 8 px over each edge (the game samples half a pixel to the left and the texture wraps).
+// The final quad is in 1280 x 720 coordinates, even when presented at 1720 x 720.
 void msxx_wide_present_rect(PPCRegister& left, PPCRegister& top, PPCRegister& right,
                             PPCRegister& bottom) {
-  left.f64 = 640.0 - Width() * 1.5;
-  right.f64 = 640.0 + Width() * 1.5;
+  const double half = Width() * 1.5 * (Ultra() ? 1280.0 / 1720.0 : 1.0);
+  left.f64 = 640.0 - half;
+  right.f64 = 640.0 + half;
   top.f64 = 0.0;
   bottom.f64 = 720.0;
   msxx_wide_present_texels(0, 1);
@@ -198,7 +209,7 @@ void msxx_wide_map_pages(PPCRegister& r3, PPCRegister& r31, PPCRegister& r21, PP
       "0101", "0102", "0103", "0104", "0201", "0202", "0203", "0204", "0301", "0302", "0303", "0304", "0305",
       "0401", "0402", "0403", "0404", "0405", "0501", "0502", "0503", "0504", "0505", "0506", "0507", "0508",
       "0509", "0510", "0601", "0602", "0603", "0604", "0605", "0606", "0607", "0701", "0702", "0703", "0704"};
-  std::ifstream f(std::string("wide/") + kMaps[g_map] + ".bin", std::ios::binary);
+  std::ifstream f(std::string(Ultra() ? "uw21/" : "wide/") + kMaps[g_map] + ".bin", std::ios::binary);
   const std::vector<uint8_t> d((std::istreambuf_iterator<char>(f)), {});
   if (d.size() < 8 || std::memcmp(d.data(), "XXWD", 4)) return;
   const uint32_t cells = d[4] | d[5] << 8, pages = d[6] | d[7] << 8;
@@ -287,7 +298,7 @@ void msxx_wide_waterfall_row(PPCRegister& r11) {
 
 // 0x822035F4, after each 8-px column of the tile layer (HUD text, dissolves between screens): column r23 (in
 // 1/4096 px), tiles at r25, 40 columns of 32 rows. A dissolve fills whole columns with one tile; then the edge
-// column is repeated over the margin (7 columns at each side, 5 at 16:10). Text never fills a column, so it is not repeated.
+// column is repeated over the margin (16 columns at 21:9, 7 at 16:9, 5 at 16:10). Text never fills a column.
 bool msxx_wide_tile_column(PPCRegister& r23, PPCRegister& r25) {
   constexpr uint32_t kTiles = 0x82D7CB40;
   constexpr int32_t kColumn = 8 << 12, kEnd = 40 * kColumn;

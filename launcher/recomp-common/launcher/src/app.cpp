@@ -14392,8 +14392,8 @@ void App::library_pane(size_t which, float width, float height) {
     if (split) {
         // How it will run, and the way to change it
         if (!one.features.empty()) {
-            static const char* const kShapes[] = {"16:9", "16:10", "4:3"};
-            const int shape = std::clamp(own_value(one, "shape"), 0, 2);
+            static const char* const kShapes[] = {"16:9", "16:10", "4:3", "21:9"};
+            const int shape = std::clamp(own_value(one, "shape"), 0, 3);
             std::string how =
                 std::string(Tr(shape != 2 && own_value(one, "area") == 0 ? "Full width" : "Original play area")) +
                 "  ·  " + kShapes[shape];

@@ -44,9 +44,9 @@ void Configure() {
         {slug::kPicture, "Screen shape",
             "The shape of the picture. 4:3 always uses the original play area. The game restarts right away and picks "
             "up where you were.",
-            {"16:9", "16:10", "4:3"}},
+            {"16:9", "16:10", "4:3", "21:9"}},
         {slug::kPicture, "Play area",
-            "Full width lets you walk and shoot across the whole picture. Your saves won't carry over to the other play "
+            "Full width extends play up to the 16:9 limits. Your saves won't carry over to the other play "
             "area, but they'll be there when you switch back. Changing it restarts the game, and you'll be asked "
             "first.",
             {"Full width", "Original"}},

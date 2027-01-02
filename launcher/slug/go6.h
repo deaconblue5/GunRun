@@ -147,9 +147,7 @@ inline int Run(const std::string &id, const fs::path &engine, const fs::path &ro
         SetEnvironmentVariableW(L"SLUG_ATTACK_TABLE", (folder / "saves" / "score_attack.txt").c_str());
         SetEnvironmentVariableA("SLUG_ATTACK_KIND",
             (std::string("area=") + (was_full_width ? "full" : "original") + " shape=" +
-                (with_crt || choice(ini, "shape") == 2 ? "4:3"
-                        : choice(ini, "shape") == 1 ? "16:10"
-                                                    : "16:9"))
+                slug_screen_label(with_crt ? 320 : slug_screen_width(choice(ini, "shape"))))
                 .c_str());
         SetEnvironmentVariableW(L"SLUG_LOAD", load.empty() ? nullptr : load.c_str());
         SetEnvironmentVariableA("SLUG_TITLE", choice(ini, "boot") == 0 ? "1" : nullptr);

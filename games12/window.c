@@ -18,6 +18,7 @@
  * the window reads them; headless runs stay the same on every machine.
  */
 #include "ng_internal.h"
+#include "screen.h"
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
 #include <stdio.h>
@@ -239,7 +240,7 @@ static int shade_start(const char *title, int full) {
     }
     // HDR appears twice for a preset only OpenGL can draw. If HDR is refused, it goes on without it. Without Vulkan,
     // it uses OpenGL.
-    int wide = 1280, high = 800;
+    int wide = ng_screen_w == SLUG_ULTRA_WIDTH ? 1720 : 1280, high = ng_screen_w == SLUG_ULTRA_WIDTH ? 720 : 800;
     slug_winsize_read(&wide, &high);
     for (int kind = shade_wanted(), was = 0, n = 0; kind && (kind != was || (kind == 2 && n < 2));
         was = kind, kind = shade_wanted(), n++) {
@@ -1084,12 +1085,12 @@ static void now_write(void) {
 
 // Returns 0 when the game is to start again.
 static int slug_settings_menu(const uint32_t *game) {
-    static const char *const shape[] = {"16:9", "16:10", "4:3"}, *const area[] = {"Full width", "Original"},
+    static const char *const shape[] = {"16:9", "16:10", "4:3", "21:9"}, *const area[] = {"Full width", "Original"},
                              *const speed[] = {"Optimized", "Arcade"}, *const picture[] = {"As drawn", "Stretched"},
                              *const level[] = {"4 (normal)", "1 (easiest)", "2", "3", "5", "6", "7", "8 (hardest)"},
                              *const lives[] = {"3 (normal)", "1", "2", "4", "5", "6", "7", "8", "9"};
     static const char *const *const names[6] = {shape, area, speed, picture, level, lives};
-    static const int count[6] = {3, 2, 2, 2, 8, 9};
+    static const int count[6] = {4, 2, 2, 2, 8, 9};
     static const char *const title[6] = {"Screen", "Play area", "Speed", "Picture", "Difficulty", "Lives"};
     static const char *const hint[6] = {"Restarts, same place", "Restarts at the title", "Changes at once",
         "Changes at once", "From the next start", "From the next start"};
@@ -1172,7 +1173,9 @@ static int menu_old(const uint32_t *game) {
         snprintf(lines[M_VOLUME], 40, "Volume       < %3d%% >", s_set.volume);
         snprintf(lines[M_FULLSCREEN], 40, "Fullscreen   < %s >", s_set.fullscreen ? "on " : "off");
         snprintf(lines[M_SCANLINES], 40, "Scanlines    < %s >", s_set.scanlines ? "on " : "off");
-        snprintf(lines[M_SCREEN], 40, "Screen       < %s >%s", next_width == 360 ? "16:10" : next_width == 400 ? "16:9" : next_width == 320 ? "Original" : "Custom",
+        snprintf(lines[M_SCREEN], 40, "Screen       < %s >%s",
+            next_width == 320 ? "Original" : next_width == 360 || next_width == 400 || next_width == SLUG_ULTRA_WIDTH
+                ? slug_screen_label(next_width) : "Custom",
                  next_width != width_at_start ? " *" : "");
         if (getenv("SLUG_NOW")) snprintf(lines[M_SCREEN], 40, "Settings");
         snprintf(lines[M_KEYS1], 40, "Player 1 keys");
@@ -1220,9 +1223,10 @@ static int menu_old(const uint32_t *game) {
                     }
                     break;
                 }
-                s_set.width = next_width == 320 ? (step > 0 ? 360 : 400)
+                s_set.width = next_width == 320 ? (step > 0 ? 360 : SLUG_ULTRA_WIDTH)
                     : next_width == 360         ? (step > 0 ? 400 : 320)
-                                                : (step > 0 ? 320 : 360);
+                    : next_width == SLUG_ULTRA_WIDTH ? (step > 0 ? 320 : 400)
+                                                : (step > 0 ? SLUG_ULTRA_WIDTH : 360);
                 break;
                 break;
             case M_KEYS1: case M_KEYS2:
@@ -2150,7 +2154,7 @@ int deck_select(int *speed, int *view, int *aspect) {
     if (setup && sscanf(setup, "%d%d%d%d", speed, view, aspect, &full) != 4) return -1;
     FILE *f = setup ? NULL : fopen("deck.ini", "r");
     if (f) {
-        if (fscanf(f, "%d%d%d", &a, &b, &c) == 3 && (unsigned)a < 2 && (unsigned)b < 3 && (unsigned)c < 2) {
+        if (fscanf(f, "%d%d%d", &a, &b, &c) == 3 && (unsigned)a < 2 && (unsigned)b < 3 && (unsigned)c < 3) {
             *speed = a;
             *view = b;
             *aspect = c;
@@ -2168,8 +2172,9 @@ int deck_select(int *speed, int *view, int *aspect) {
     SDL_SetMainReady();
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER)) return -1;
     slug_winsize_start();
+    if (setup && *view && *aspect == 2) ng_screen_w = SLUG_ULTRA_WIDTH;
     if (setup && shade_start(DECK_TITLE, full)) return 1;
-    int wide = 1280, high = 800;
+    int wide = ng_screen_w == SLUG_ULTRA_WIDTH ? 1720 : 1280, high = ng_screen_w == SLUG_ULTRA_WIDTH ? 720 : 800;
     slug_winsize_read(&wide, &high);
     s_win = slug_crt_on() ? crt_window(DECK_TITLE) : SDL_CreateWindow(DECK_TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, wide, high,
         full ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_RESIZABLE);
@@ -2192,7 +2197,8 @@ int deck_select(int *speed, int *view, int *aspect) {
     for (;;) {
         char lines[8][40] = {"Play", "", "", "", "", "", DECK_HINT};
         snprintf(lines[1], 40, "Display    < %s >", views[*view]);
-        snprintf(lines[2], 40, "Aspect     < %s >", !*view ? "Original" : *aspect ? "16:9" : "16:10");
+        snprintf(lines[2], 40, "Aspect     < %s >",
+                 !*view ? "Original" : *aspect == 2 ? "21:9" : *aspect ? "16:9" : "16:10");
         snprintf(lines[3], 40, "Timing     < %s >", *speed ? "Optimized" : "Arcade");
         strcpy(lines[4], "DIP Switches       >");
         if (!deck_free) strcpy(lines[5], "View  Add credit");
@@ -2243,7 +2249,7 @@ int deck_select(int *speed, int *view, int *aspect) {
             if (sel == 1)
                 *view = (*view + (ev == EV_LEFT ? 2 : 1)) % 3;
             else if (sel == 2)
-                *aspect ^= 1;
+                *aspect = (*aspect + (ev == EV_LEFT ? 2 : 1)) % 3;
             else if (sel == 3)
                 *speed ^= 1;
             else if (sel == 4) {

@@ -17,9 +17,11 @@
 #include <memory>
 #include <atomic>
 
+int ms6_wide_width();
+
 namespace ms6ext
 {
-constexpr int EXT = 64;		// cells made beyond the end (128 texels; the margin shows at most 107)
+constexpr int EXT = 64;		// cells prepared at the end of each layer, before extending to a whole page
 constexpr int NEAR = 10;	// cells inside the end that a piece is compared with
 constexpr int FADE = 40;	// cells over which the colour difference at the seam fades out
 enum { LARGE, CLOSE, SOLID, ROCK, MIRROR, RIM };	// large pieces | closest fit: narrow strip, more heights, colour evened out at the seam | the same without holes, may repeat sooner
@@ -456,6 +458,13 @@ struct Maker
 			}
 			return c;
 		}
+		// The rock, cloud and rim plans cover half a page. Reflect that part into the
+		// rest of the page without reading beyond the cells prepared for these styles.
+		if (v >= EXT && (style == RIM || style == ROCK || cloud || style == MIRROR))
+		{
+			const Cell c = style == MIRROR && v < N ? at(v, y) : made(2 * EXT - 1 - v, y);
+			return { { c.t[2], c.t[3], c.t[0], c.t[1] } };
+		}
 		if (style == RIM)
 		{
 			const int a = y + rimRow * 128, top = 150 + v / 5 + v * v * 37 % 11 / 3, foot = 242 - v * 3 / 4, down = v * 16 / 10;	// lines from row 10 on: the rim is between top and foot
@@ -483,7 +492,7 @@ struct Maker
 			return { { m.t[2], m.t[3], m.t[0], m.t[1] } };
 		}
 		if (style == ROCK) return at(rockU[y * EXT + v], rockY[y * EXT + v]);
-		const Pick& p = plan[owner[y * EXT + v]];
+		const Pick& p = plan[owner[y * EXT + std::min(v, EXT - 1)]];
 		int in = p.d - 1 - v;	// cells inwards of the end; below 0 the piece starts again
 		while (in < again[y])
 			in += p.d;
@@ -504,16 +513,17 @@ struct Maker
 	// one 256x256 picture (code book + index) for a row: the new part is its left half on the right side, its right half on the left
 	std::vector<uint8_t> picture(int row) const
 	{
+		const int span = ms6_wide_width() == 1146 ? 2 * EXT : EXT;
 		struct Seen { Cell c; int n; };
-		std::vector<Seen> set; std::unordered_map<uint64_t, int> find; std::vector<int> which(128 * EXT);
+		std::vector<Seen> set; std::unordered_map<uint64_t, int> find; std::vector<int> which(128 * span);
 		for (int y = 0; y < 128; y++)
-			for (int v = 0; v < EXT; v++)
+			for (int v = 0; v < span; v++)
 			{
 				const Cell c = made(v, std::min(row * 128 + y, H - 1));
 				uint64_t k; memcpy(&k, c.t, 8);
 				auto i = find.emplace(k, (int)set.size());
 				if (i.second) set.push_back({ c, 0 });
-				set[i.first->second].n++; which[y * EXT + v] = i.first->second;
+				set[i.first->second].n++; which[y * span + v] = i.first->second;
 			}
 		std::vector<int> code(set.size());
 		std::vector<Cell> book;
@@ -542,8 +552,8 @@ struct Maker
 		std::vector<uint8_t> out(18432, 0);
 		memcpy(out.data(), book.data(), book.size() * 8);
 		for (int y = 0; y < 128; y++)
-			for (int v = 0; v < EXT; v++)
-				out[2048 + tw(side ? v : 127 - v) * 2 + tw(y)] = (uint8_t)code[which[y * EXT + v]];
+			for (int v = 0; v < span; v++)
+				out[2048 + tw(side ? v : 127 - v) * 2 + tw(y)] = (uint8_t)code[which[y * span + v]];
 		return out;
 	}
 };

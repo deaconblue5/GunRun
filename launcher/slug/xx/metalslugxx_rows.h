@@ -37,9 +37,13 @@ inline const std::vector<Row>& Rows() {
                             {"Off", "1 second", "2 seconds", "3 seconds", "4 seconds", "5 seconds"}}, {"0", "1", "2", "3", "4", "5"}},
       {"preset", {"Display", "Preset", std::string("Not sure? Leave it on Modern. Modern fills your screen, and you can walk and shoot all the way across it. Modern 60 is the same with 60fps on. Widescreen fills it too, but keeps the game's original edges. Arcade is the original 4:3 picture and limits.") + kNextStart,
                   {"Modern", "Modern 60", "Widescreen", "Arcade", "Custom"}}, {"0", "1", "2", "3", "4"}},
-      {"widescreen", {"Display", "Screen shape", std::string("16:9 and 16:10 show more of the level at both sides. 4:3 is the original picture.") + kNextStart,
-                      {"16:9", "16:10", "4:3"}}, {"true", "16:10", "false"}},
-      {"play_area", {"Display", "Play area", std::string("Full width lets you walk and shoot across the whole wide picture. Original shows as much, but you and your shots stop where they always did. 4:3 always uses the original play area.") + kNextStart,
+      {"widescreen", {"Display", "Screen shape",
+                      std::string("4:3 is the original picture. Wider shapes show more on both sides.")
+                          + kNextStart,
+                      {"16:9", "16:10", "4:3", "21:9"}}, {"true", "16:10", "false", "21:9"}},
+      {"play_area", {"Display", "Play area",
+                     std::string("Full width lets you walk and shoot farther, up to the 16:9 limits. "
+                                 "Original keeps the arcade limits. 4:3 always uses Original.") + kNextStart,
                      {"Full width", "Original"}}, {"0", "1"}},
       {"picture_size", {"Display", "Picture size", "Normal is as big as fits with the right proportions. Stretch to fill covers the whole screen, which can look wider. Integer scale keeps every pixel the same size, with a frame around the picture.",
                         {"Normal", "Stretch to fill", "Integer scale"}}, {"0", "1", "2"}},  // (not kept itself: kHidden's two are)

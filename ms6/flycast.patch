@@ -1050,11 +1050,11 @@ index 212c112..02d6a22 100644
  {
  }
  
-+// the wide picture's width (16:9 854, 16:10 768 at 480 high)
++// Width at 480 lines: 16:9, 16:10 or 21:9. Only accept sizes the renderer handles.
 +int ms6_wide_width()
 +{
-+	static const int w = getenv("MS6_WIDTH") != nullptr && atoi(getenv("MS6_WIDTH")) == 768 ? 768 : 854;
-+	return w;
++	static const int w = getenv("MS6_WIDTH") ? atoi(getenv("MS6_WIDTH")) : 0;
++	return w == 768 || w == 1146 ? w : 854;
 +}
 +
  static void applyGamePatches()
@@ -4726,7 +4726,7 @@ index 847cbd3..497155d 100644
  				aspectRatio = (float)settings.display.width / settings.display.height;
  			else
 -				aspectRatio = 16.f / 9.f;
-+				aspectRatio = ms6_wide_width() == 768 ? 1.6f : 16.f / 9.f;
++				aspectRatio = ms6_wide_width() == 1146 ? 1146.f / 480.f : ms6_wide_width() == 768 ? 1.6f : 16.f / 9.f;
  		}
  		else
  		{

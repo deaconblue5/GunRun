@@ -7,7 +7,7 @@
 
 // Diagnostic/display state only. Kept out of the emulated machine and its saves.
 namespace ms3edge {
-constexpr int B=48, W=320+2*B, H=224;
+constexpr int B=128, W=320+2*B, H=224;
 struct Ring {
     // A complete set of 32 consecutive sprite strips repeats every 512 pixels.
     // Track how many different slots support each origin, not how many pixels.

@@ -17,6 +17,7 @@
  * right half first; they are decoded to one byte per pixel at load time.
  */
 #include "ng_internal.h"
+#include "../screen.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -206,7 +207,7 @@ int ng_screen_w = NG_SCREEN_W;
 
 /* Screen column of hardware X `x`: the left margin shows the X values
  * just below 512 (sprite X wraps at 512). */
-static int screen_x(int x) { return (x + (ng_screen_w - NG_SCREEN_W) / 2) & 0x1FF; }
+static int screen_x(int x) { return slug_screen_x(x, ng_screen_w); }
 
 /* Sprite copies the game asked for this frame (ng_game_t.extend), grouped
  * by the slot they copy: slot n's are s_extra[s_extra_at[n]..s_extra_at[n+1]). */
@@ -1740,7 +1741,7 @@ static void draw_column(uint32_t *row, int n, int sx, int sprite_line, int rows,
         int c = ((attr ^ flip) & 1) ? gfx[15 - i] : gfx[i];
         if (c && colour) c = colour;
         if (c && px < ng_screen_w && !(flash && pal[c]==0xff00bd00u)) row[px] = pal[c];
-        px = (px + 1) & 0x1FF;
+        px = ng_screen_w == SLUG_ULTRA_WIDTH ? px + 1 : (px + 1) & 0x1FF;
     }
 }
 
@@ -1758,7 +1759,7 @@ typedef struct {
 } margin_column;
 typedef struct {
     int count, pass_y, custom, zone, origin, direction, truss_x, truss_y, hub_pal[3];
-    margin_column col[10];
+    margin_column col[24];
 } margin_layer;
 /* Inline map identity and world origin are supplied by the scroll manager.
  * The external strip contains palette indices, never a captured screen. */
@@ -1862,7 +1863,7 @@ static int ring_byte(uint32_t p) {
 static void retained_column(margin_layer *out, uint32_t r, int slot,
                             int index, int x, int cy) {
     int height=ring_byte(r+0x32+index)&63;
-    if (!height || out->count>=10) return;
+    if (!height || out->count >= (ng_screen_w == SLUG_ULTRA_WIDTH ? 24 : 10)) return;
     int offset=bus_peek16(r+0x24)+ring_byte(r+0x52+index);
     margin_column *c=&out->col[out->count++];
     c->sx=x; c->top=cy;
@@ -2132,7 +2133,9 @@ static void prepare_margins(void) {
     int margin=(ng_screen_w-320)/2;
     memset(at_slot,0,sizeof at_slot);
     carrier=signal_x=0; wrapped_count=0; memset(stale_slot,0,sizeof stale_slot);
-    if (margin<=0 || margin>80) return;
+    if (margin <= 0 || (margin > 80 && margin != SLUG_ULTRA_SIDE)) return;
+    const int columns = margin == SLUG_ULTRA_SIDE ? 24 : 10;
+    const int last_column = margin == SLUG_ULTRA_SIDE ? 8 : 5;
     collect_wrapped_scenery();
     sample_animation();
     for (int i=0;i<4;i++) {
@@ -2301,7 +2304,7 @@ static void prepare_margins(void) {
             unsigned pad=bounded && edge<w?padded_rows(v,data,w,h,edge,dir,first):0;
             int choice[16], matched=0;
             int start_j=side && (!(cx&15) || (bounded && edge>=w))?0:1;
-            for (int j=start_j;j<=5 && out->count<10;j++) {
+            for (int j=start_j;j <= last_column && out->count < columns;j++) {
                 int world=left+(side ? 20+j : -j);
                 int x=16*world-cx+margin;
                 if (x>=ng_screen_w || x+16<=0) break;
@@ -2374,8 +2377,8 @@ static void prepare_margins(void) {
                 }
                 /* Second river truss. Finish the flange and underside
                  * only where the outermost live girder is still present. */
-                if(map==0x9396a && w==72 && h==18 && world==68 && x>=margin+320 && cx<=736 && out->count<9 &&
-                   lookup(v,66,5).tile==0xc8c7 && lookup(v,66,6).tile==0xc8cb){
+                if(map==0x9396a && w==72 && h==18 && world==68 && x>=margin+320 && cx<=736 &&
+                   out->count < columns - 1 && lookup(v,66,5).tile==0xc8c7 && lookup(v,66,6).tile==0xc8cb){
                     margin_column *c=&out->col[out->count++];
                     c->sx=x;c->top=cy;
                     for(int t=0;t<16;t++){
@@ -2767,7 +2770,7 @@ static void draw_margins(uint32_t *row,int line,const margin_layer *layer) {
         int y=layer->pass_y+line;
         int pad=(ng_screen_w-320)/2;
         if(y>=0 && y<1360) for(int side=0;side<2;side++){
-            for(int d=0;d<pad;d++) {
+            for (int d = 0; d < pad && d < 48; d++) {
                 int x=side ? pad+320+d : pad-1-d;
                 uint16_t pen=layer->custom==2 ? (y<264 ? woods[side][d][y] : 0) : pass[side][d][y];
                 if(layer->custom!=2 && side && y>=651 && y<784){

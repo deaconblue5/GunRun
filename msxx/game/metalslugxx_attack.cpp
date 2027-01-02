@@ -143,7 +143,11 @@ void StartAttack(std::function<void(std::function<void()>)> ui, rex::ui::ImGuiDr
   g_drawer = drawer;
   const int run = REXCVAR_GET(boss_rush) ? slugattack::kBossRush + REXCVAR_GET(boss_rush_mission) : REXCVAR_GET(speedrun) ? slugattack::kSpeedrun : REXCVAR_GET(score_attack) ? slugattack::kScoreRun : -1;
   if (run < 0) return;
-  _putenv_s("SLUG_ATTACK_KIND", config().shape == kShape43 ? "area=original shape=4:3" : (std::string(REXCVAR_GET(play_area) == 1 ? "area=original" : "area=full") + (config().shape == kShape1610 ? " shape=16:10" : " shape=16:9")).c_str());
+  const char* wide = std::getenv("MSXX_WIDE");
+  const char* shape = wide && *wide == '3' ? " shape=21:9" :
+                      config().shape == kShape1610 ? " shape=16:10" : " shape=16:9";
+  const std::string area = REXCVAR_GET(play_area) == 1 ? "area=original" : "area=full";
+  _putenv_s("SLUG_ATTACK_KIND", config().shape == kShape43 ? "area=original shape=4:3" : (area + shape).c_str());
   g_soldier_known = g_left = false;
   const int one = std::max(run - slugattack::kBossRush, 0);  // the boss's mission
   slugattack::Begin(".", run, one ? slugboss::BossNames(slugboss::kXx)[one - 1] : "");

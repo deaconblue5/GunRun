@@ -28,20 +28,23 @@ struct Extra {
 };
 
 // Right then left, including the eight masked pixels on either side.
+constexpr int sideSlots = 108 + 8;
+constexpr int slots = sideSlots * 2;
+inline int outside() { return ms3edge::width() == 536 ? 108 : 40; }
 inline int slot(int x) {
-    if (x >= 312 && x < 360) return x - 312;
-    return x >= -40 && x < 8 ? 48 + x + 40 : -1;
+    if (x >= 312 && x < 320 + outside()) return x - 312;
+    return x >= -outside() && x < 8 ? sideSlots + x + outside() : -1;
 }
 
-inline thread_local int owner[2][96];
+inline thread_local int owner[2][slots];
 inline thread_local Extra extra[96];
 inline thread_local int count;
-inline thread_local uint32_t rgb[224][96];
-inline thread_local int pri[224][96], live[224][96];
+inline thread_local uint32_t rgb[224][slots];
+inline thread_local int pri[224][slots], live[224][slots];
 // A fading pixel (0: solid), and what lies under it
-inline thread_local uint8_t soft[224][96];
-inline thread_local uint32_t under[224][96];
-inline thread_local int underPri[224][96];
+inline thread_local uint8_t soft[224][slots];
+inline thread_local uint32_t under[224][slots];
+inline thread_local int underPri[224][slots];
 // ridge(): the closing piece's place in the picture before, and the sand's
 inline thread_local int duneLast = 1 << 20, duneSand = 0;
 inline thread_local Extra pre[96];
@@ -265,10 +268,10 @@ template <int First, int End, int Palette> inline void begin(const uint16_t *v) 
 
 template <class Pixel, class Colour>
 inline void line(int row, int scan, const uint8_t *sprites, uint32_t tiles, Pixel pixel, Colour colour) {
-    std::copy_n(owner[scan & 1], 96, live[row]);
-    std::fill_n(rgb[row], 96, 0u);
-    std::fill_n(pri[row], 96, 0);
-    std::fill_n(soft[row], 96, uint8_t(0));
+    std::copy_n(owner[scan & 1], slots, live[row]);
+    std::fill_n(rgb[row], slots, 0u);
+    std::fill_n(pri[row], slots, 0);
+    std::fill_n(soft[row], slots, uint8_t(0));
     if (!count && !npre) return;
     if (!sprites) return;
     for (int i = 0; i < count + npre; i++) {
@@ -279,7 +282,7 @@ inline void line(int row, int scan, const uint8_t *sprites, uint32_t tiles, Pixe
         int attr = cell[1];
         uint32_t tile = cell[0] | ((attr & 0xf0) << 12);
         if (tile >= tiles) continue;
-        for (int x = 0; x < (e.made ? 48 : 16) && e.x + x < 360; x++) {
+        for (int x = 0; x < (e.made ? 48 : 16) && e.x + x < 320 + outside(); x++) {
             const int j = slot(e.x + x);
             if (j < 0) continue;
             const int ink = e.made

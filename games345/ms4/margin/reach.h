@@ -39,7 +39,8 @@ inline void rect(std::vector<uint8_t> &program, uint32_t a, int l, int r) {
 // SLUG_DEMO: the limits, shots and early things only while somebody plays; in a demo the cartridge's own (demo.h)
 inline void mode(std::vector<uint8_t> &program, const uint8_t *ram) {
     static const char *off = std::getenv("NEOGEOMP_REACH");
-    const int pad = (ms3edge::width() - 320) / 2;
+    // 21:9 shows more scenery, with the same play area as 16:9.
+    const int pad = std::min(40, (ms3edge::width() - 320) / 2);
     if (pad <= 0 || (off && *off == '0') || program.size() < game.minProgram) return;
     const bool play = demo::playing(ram);
     margin::early::set(play ? pad : 0);
@@ -59,7 +60,7 @@ inline void frame(std::vector<uint8_t> &program, uint8_t *ram) {
     using detail::rl;
     using detail::s16;
     constexpr auto &at = game.at;
-    const int pad = (ms3edge::width() - 320) / 2;
+    const int pad = std::min(40, (ms3edge::width() - 320) / 2);
     margin::early::set(pad);
     if (pad <= 0 || (off && *off == '0') || program.size() < game.minProgram) return;
     margin::early::arrange(program);

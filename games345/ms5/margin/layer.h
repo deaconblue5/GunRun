@@ -24,7 +24,7 @@
 #include "../../margin/select.h"
 
 namespace margin {
-constexpr int kB = 48;           // margin pixels kept each side beyond the 320 picture
+constexpr int kB = 108;           // margin pixels kept each side beyond the 320 picture
 constexpr int kS = kB + 8;       // And the picture's own 8 outside the 304 aperture
 constexpr int kL = 12;           // layers at most
 constexpr int kR = game.mapRows; // rows kept per column

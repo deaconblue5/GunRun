@@ -512,7 +512,13 @@ static const char *loadState(int n) {	// null: loaded; else why not
 	auto get = (decltype(&::retro_unserialize))(void *)GetProcAddress(coreDll, "retro_unserialize");
 	if (!get(b.data(), b.size())) return "NOT A SAVE";
 	music6::Loaded(song);
-	if (!stateMode && h.mode) for (unsigned a : {0x0CCABCu, 0x0CCD80u}) { const unsigned was = 0x443AC000, ten = 0x44300000, own = 0x44200000; if (!memcmp(ramNow() + a, &was, 4) || !memcmp(ramNow() + a, &ten, 4)) memcpy(ramNow() + a, &own, 4); }
+	if (!stateMode && h.mode)
+		for (unsigned a : {0x0CCABCu, 0x0CCD80u}) {
+			const unsigned was = 0x443AC000, ten = 0x44300000, ultra = 0x445F4000, own = 0x44200000;
+			const auto at = ramNow() + a;
+			if (!memcmp(at, &was, 4) || !memcmp(at, &ten, 4) || !memcmp(at, &ultra, 4))
+				memcpy(at, &own, 4);
+		}
 	if (slugattack::On()) slugattack::Drop();
 	return nullptr;
 }
@@ -557,7 +563,13 @@ static uint64_t hash() {	// the players, the enemies, the camera and the score (
 	for (size_t i = 0x3b0000; i < 0x400000; i += 8) { uint64_t k; memcpy(&k, ram + i, 8); h = (h ^ k) * 0x100000001B3ull; h ^= h >> 32; }
 	return h;
 }
-static slugrun::Facts now() { slugrun::Facts f; f.game = "mslug6"; f.full = stateMode == 2; f.width = !stateMode ? 320 : set6(S_SHAPE) == 1 ? 360 : 400; return f; }
+static slugrun::Facts now() {
+	slugrun::Facts f;
+	f.game = "mslug6";
+	f.full = stateMode == 2;
+	f.width = !stateMode ? 320 : set6(S_SHAPE) == SLUG_SHAPE_ULTRA ? SLUG_ULTRA_WIDTH : set6(S_SHAPE) == 1 ? 360 : 400;
+	return f;
+}
 static std::string file(int slot) { return std::string(cap_folder()) + "/Metal Slug 6 run " + std::to_string(slot) + ".slugrun"; }
 static FILE *open(const std::string &name, const wchar_t *how) { return _wfopen(std::filesystem::path(std::u8string(name.begin(), name.end())).c_str(), how); }
 static bool there(int slot) { FILE *f = open(file(slot), L"rb"); if (f) fclose(f); return f != nullptr; }
@@ -1164,7 +1176,7 @@ static void boardTest(unsigned char *ram) {
 // The picture's place in the window, from the top
 static SDL_FRect placeOf(bool wide, int ww, int wh) {
 	if (onCrt()) { int x, y, w, h; slug_crt_place(ww, wh, 480, &x, &y, &w, &h); return {(float)x, (float)y, (float)w, (float)h}; }
-	const double aspect = wide ? (double)lastW / lastH : 4.0 / 3.0;
+	const double aspect = wide && lastW == 1146 ? 43.0 / 18.0 : wide ? (double)lastW / lastH : 4.0 / 3.0;
 	int w = ww, h = (int)(ww / aspect + 0.5);
 	if (h > wh) { h = wh; w = (int)(wh * aspect + 0.5); }
 	if (set6(S_STRETCH)) { w = ww; h = wh; }
@@ -1683,7 +1695,8 @@ int main(int argc, char **argv) {
 	_putenv_s("VNBA_BOOT_SNAPSHOT", (save + "/ms6_boot.state").c_str());	// made on this PC at the first start
 	ten = wide && set6(S_SHAPE) == 1;
 	if (wide) _putenv_s("VNBA_WS_MODE", "on");
-	_putenv_s("MS6_WIDTH", ten ? "768" : "854");
+	const bool ultrawide = wide && set6(S_SHAPE) == SLUG_SHAPE_ULTRA;
+	_putenv_s("MS6_WIDTH", ultrawide ? "1146" : ten ? "768" : "854");
 	_putenv_s("MS6_AREA", area.c_str());	// only matters with --wide
 	if (frames) _putenv_s("VNBA_FIXED_RTC", "1");
 
@@ -1702,7 +1715,7 @@ int main(int argc, char **argv) {
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
 #endif
-	int firstW = wide && !ten ? 1281 : 1280, firstH = ten ? 800 : wide ? 720 : 960;
+	int firstW = ultrawide ? 1720 : wide && !ten ? 1281 : 1280, firstH = ten ? 800 : wide ? 720 : 960;
 	if (!hidden && !onCrt()) slug_winsize_start(), slug_winsize_read(&firstW, &firstH);
 	int crtX = 0, crtY = 0; if (onCrt()) slug_crt_screen(&crtX, &crtY, &firstW, &firstH);
 	constexpr const char *TITLE = "Metal Slug 6 (recomp)";

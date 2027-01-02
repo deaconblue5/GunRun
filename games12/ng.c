@@ -14,6 +14,7 @@
  */
 #include "../shared/slug_music12.h"
 #include "ng_internal.h"
+#include "screen.h"
 #include "60/fps60.h"
 #include <neogeorecomp/bus.h>
 #include <neogeorecomp/cpu.h>
@@ -95,7 +96,7 @@ static void usage(const char *prog) {
         "  --verify              re-run every recompiled block in the interpreter and compare\n"
         "  --dump-misses FILE    write interpreted entry points for the recompiler\n"
         "  --scale N             window scale (default 3)\n"
-        "  --width N             output width, 320-%d: margins show what lies just off screen\n"
+        "  --width N             output width, 320-496 or %d: margins show what lies just off screen\n"
         "  --widescreen          --width 400 (16:9), or --width 360 for 16:10\n"
         "  --wav FILE            write the audio to a WAV file\n"
         "  --mute                no sound from the window\n", prog, NG_MAX_SCREEN_W);
@@ -135,8 +136,8 @@ static int parse_args(int argc, char **argv, options_t *o) {
     }
     if (!o->bios_path) o->bios_path = o->rom_path;
     /* even, so both margins are equal */
-    if (ng_screen_w < NG_SCREEN_W || ng_screen_w > NG_MAX_SCREEN_W || (ng_screen_w & 1)) {
-        fprintf(stderr, "error: --width must be an even number from %d to %d\n", NG_SCREEN_W, NG_MAX_SCREEN_W);
+    if (!slug_valid_width(ng_screen_w)) {
+        fprintf(stderr, "error: --width must be even, 320-496 or %d\n", NG_MAX_SCREEN_W);
         return -1;
     }
     return 0;
@@ -450,7 +451,7 @@ int ng_state_load(void) {
     }
     const int made = h >> 16;
     h &= 0xffff;
-    if ((w != 320 && w != 360 && w != 400) || h != NG_SCREEN_H || made < 1 || made > 3) {
+    if ((w != 320 && w != 360 && w != 400 && w != SLUG_ULTRA_WIDTH) || h != NG_SCREEN_H || made < 1 || made > 3) {
         fclose(f);
         snprintf(s_status, sizeof(s_status), "width differs");
         fprintf(stderr, "[neogeorecomp] save is %d wide and this run is %d; not loaded\n", w, ng_screen_w);
@@ -608,7 +609,7 @@ int ng_state_read(FILE *f) {
     }
     const int made = h >> 16;
     h &= 0xffff;
-    if ((w != 320 && w != 360 && w != 400) || h != NG_SCREEN_H || made < 1 || made > 3) {
+    if ((w != 320 && w != 360 && w != 400 && w != SLUG_ULTRA_WIDTH) || h != NG_SCREEN_H || made < 1 || made > 3) {
         return -2;
     }
     exec_finish_ram();
@@ -753,7 +754,7 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
         custom_dips = 1;
         ng_cpu_factor = timing ? ng_optimized : 1;
         ng_raw_wide = 0;
-        ng_screen_w = view ? (aspect ? 400 : 360) : 320;
+        ng_screen_w = view ? (aspect == 2 ? SLUG_ULTRA_WIDTH : aspect ? 400 : 360) : 320;
         o.width_set = 1;
         _putenv(view == 2 ? "MSLUG_EXTENDED=1" : "MSLUG_EXTENDED=0");
         _putenv("MSLUG_RAW=0");
@@ -768,7 +769,7 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
      * never read them, so they behave the same everywhere. */
     if (!o.headless) {
         int w = window_settings_load(game->name);
-        if (!o.width_set && w >= NG_SCREEN_W && w <= NG_MAX_SCREEN_W && !(w & 1)) ng_screen_w = w;
+        if (!o.width_set && slug_valid_width(w)) ng_screen_w = w;
     }
     if (ng_screen_w == NG_SCREEN_W) ng_raw_wide=0;
     fprintf(stderr,"[mode] CPU=%dx width=%d raw=%d\n",ng_cpu_factor,ng_screen_w,ng_raw_wide);
@@ -804,7 +805,7 @@ int ng_main(int argc, char **argv, const ng_game_t *game,
         vroms[nv] = v;
     }
 
-    if (game->patch) game->patch(prom, game->prom_size, ng_screen_w);
+    if (game->patch) game->patch(prom, game->prom_size, ng_screen_w == SLUG_ULTRA_WIDTH ? 400 : ng_screen_w);
     if (custom_dips && !OWN_DIPS(prom, game->prom_size)) {
         fprintf(stderr, "Unsupported DIP table\n");
         return 2;

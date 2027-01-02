@@ -1,6 +1,7 @@
 // What a recorded run was made with, and why it can't be played now (all six games). The words are shown over the
 // picture.
 #pragma once
+#include "slug_screen.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -69,7 +70,7 @@ inline std::string Refusal(const Facts &made, const Facts &now) {
     if (made.console != now.console) return needs("MACHINE", made.console ? "HOME CONSOLE" : "ARCADE");
     if (made.full != now.full) return needs("PLAY AREA", made.full ? "FULL WIDTH" : "ORIGINAL");
     if (made.width != now.width)
-        return needs("SCREEN SHAPE", made.width == 400 ? "16:9" : made.width == 360 ? "16:10" : "4:3");
+        return needs("SCREEN SHAPE", slug_screen_label(made.width));
     if (made.fast && now.fast && made.fast != now.fast) return "THIS RUN WAS MADE WITH AN OLDER VERSION";
     if (made.fast != now.fast) return needs("SPEED", made.fast ? "OPTIMIZED" : "ARCADE");
     const auto words = [](const std::string &s) {

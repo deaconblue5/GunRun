@@ -52,11 +52,10 @@ inline std::string HelpFor(const std::string &title, const std::string &own) {
         {"Show credits", "", "Shows how many coins you have left. With Free play on, you don't need it."},
         // Display
         {"Screen shape", "",
-            "Pick the one that fits your screen. 16:9 is for most TVs and monitors, 16:10 for the Steam Deck. 4:3 is the "
-            "original picture."},
+            "4:3 is the original picture. 16:10 fits the Steam Deck, 16:9 most TVs. 21:9 shows more scenery on "
+            "ultrawide monitors. You may see objects appear at the sides."},
         {"Play area", "",
-            "Full width lets you walk and shoot all the way across the wide picture. Original stops you where the "
-            "original game did."},
+            "Full width lets you walk and shoot farther, up to the 16:9 limits. Original keeps the arcade limits."},
         {"Full screen", "", "Fills your whole screen. Turn it off to play in a window."},
         {"Shader", "Makes the picture look like",
             "Makes the picture look like an old arcade monitor or TV. CRT Royale looks the most real but is the slowest. "

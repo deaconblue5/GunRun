@@ -3,6 +3,7 @@
 #ifndef FPS60_H
 #define FPS60_H
 #include <stdint.h>
+#include "../../shared/slug_screen.h"
 extern int on60, in60;   // on60: switched on. in60: a halfway picture is being drawn now.
 extern uint16_t *vram60; // The video memory video.c draws from
 extern uint8_t *ram60;   // The work memory of a halfway picture
@@ -66,7 +67,7 @@ typedef struct {
     uint32_t now[0xb00], pos;
     char *state, *after;
     long size;
-    uint32_t out[400 * 224], prev[400 * 224];
+    uint32_t out[SLUG_ULTRA_WIDTH * 224], prev[SLUG_ULTRA_WIDTH * 224];
     // out: the halfway picture. have: it is good.
     int have;
     int held, half, at, still, wide;
